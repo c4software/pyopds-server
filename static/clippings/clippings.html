@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="{{t:fr}}">
 <head>
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <title>Surlignages</title>
+    <title>{{t:Surlignages}}</title>
     <!--#include page-head -->
     <link rel="stylesheet" href="/static/reading/reading.css"/>
     <script src="/static/clippings/clippings.js" defer></script>
@@ -12,35 +12,35 @@
 <!-- Templates of the `clippings` component (static/clippings/clippings.js). Icons: <i data-lucide> placeholders, replaced by
      lucide.createIcons() after each render; never put an Alpine directive on them except a static :data-lucide. -->
 <body x-data="clippings" class="bg-slate-50 font-sans dark:bg-slate-900 text-slate-800 dark:text-slate-200 min-h-screen">
-    <!--#include header title="Surlignages" -->
+    <!--#include header title="{{t:Surlignages}}" -->
 
     <main x-show="ready" x-cloak class="flex p-4 sm:p-6 max-w-4xl mx-auto flex-col gap-6">
         <div class="flex flex-col sm:flex-row gap-2 sm:items-center">
             <label class="relative flex-1">
-                <span class="sr-only">Rechercher</span>
-                <input type="search" x-model.debounce.200ms="query" placeholder="Rechercher un passage, une note, un livre…" autocomplete="off"
+                <span class="sr-only">{{t:Rechercher}}</span>
+                <input type="search" x-model.debounce.200ms="query" placeholder="{{t:Rechercher un passage, une note, un livre…}}" autocomplete="off"
                        class="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-800"/>
             </label>
             <label class="sm:w-64">
-                <span class="sr-only">Livre</span>
+                <span class="sr-only">{{t:Livre}}</span>
                 <select x-model="book" class="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-800">
-                    <option value="">Tous les livres</option>
+                    <option value="">{{t:Tous les livres}}</option>
                     <template x-for="group in groups" :key="group.key">
                         <option :value="group.key" x-text="group.title"></option>
                     </template>
                 </select>
             </label>
             <a :href="exportUrl" download class="inline-flex items-center justify-center gap-2 rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-700 hover:bg-slate-100 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-700">
-                <i data-lucide="file-down" class="w-4 h-4"></i><span>Exporter (.md)</span>
+                <i data-lucide="file-down" class="w-4 h-4"></i><span>{{t:Exporter (.md)}}</span>
             </a>
         </div>
 
         <!--#include load-status -->
         <p x-show="!loading && !error && groups.length" class="text-sm text-slate-500 dark:text-slate-400" x-text="summary"></p>
         <p x-show="!loading && !error && !groups.length" class="text-sm text-slate-500 dark:text-slate-400">
-            Aucun surlignage synchronisé pour l'instant : activez la synchronisation des clippings sur la liseuse.
+            {{t:Aucun surlignage synchronisé pour l'instant : activez la synchronisation des clippings sur la liseuse.}}
         </p>
-        <p x-show="groups.length && !shown.length" class="text-sm text-slate-500 dark:text-slate-400">Aucun surlignage ne correspond à la recherche.</p>
+        <p x-show="groups.length && !shown.length" class="text-sm text-slate-500 dark:text-slate-400">{{t:Aucun surlignage ne correspond à la recherche.}}</p>
 
         <template x-for="group in shown" :key="group.key">
             <section class="flex flex-col gap-3">
@@ -50,15 +50,15 @@
                         <h2 class="font-medium leading-snug" x-text="group.title"></h2>
                         <div x-show="group.author" class="text-xs text-slate-500 dark:text-slate-400 truncate" x-text="group.author"></div>
                         <div class="flex flex-wrap gap-3 mt-1 text-xs">
-                            <span class="text-slate-500 dark:text-slate-400" x-text="group.clips.length + (group.clips.length > 1 ? ' surlignages' : ' surlignage')"></span>
+                            <span class="text-slate-500 dark:text-slate-400" x-text="group.clips.length + (group.clips.length > 1 ? '{{t: surlignages}}' : '{{t: surlignage}}')"></span>
                             <template x-if="group.links">
-                                <a :href="group.links.read" class="text-teal-700 hover:underline dark:text-teal-300">Lire</a>
+                                <a :href="group.links.read" class="text-teal-700 hover:underline dark:text-teal-300">{{t:Lire}}</a>
                             </template>
                             <template x-if="group.links">
-                                <a :href="group.links.catalog" class="text-teal-700 hover:underline dark:text-teal-300">Catalogue</a>
+                                <a :href="group.links.catalog" class="text-teal-700 hover:underline dark:text-teal-300">{{t:Catalogue}}</a>
                             </template>
                             <template x-if="group.exportUrl">
-                                <a :href="group.exportUrl" download class="text-teal-700 hover:underline dark:text-teal-300">Exporter (.md)</a>
+                                <a :href="group.exportUrl" download class="text-teal-700 hover:underline dark:text-teal-300">{{t:Exporter (.md)}}</a>
                             </template>
                         </div>
                     </div>

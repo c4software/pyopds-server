@@ -14,6 +14,7 @@ from dataclasses import dataclass, field
 from urllib.parse import parse_qs, quote, unquote, urlparse
 
 from controllers.core.background import shared_instance
+from controllers.core.i18n import language, translate
 from controllers.library.genres import genre_key, get_genre_config, normalize_genres
 from controllers.core.http_io import not_modified_since, redirect, send_body
 from controllers.library.metadata_rules import author_key, normalize_author_name, normalize_series_name
@@ -344,6 +345,7 @@ class OPDSFeedGenerator:
                 'xmlns:opds': 'http://opds-spec.org/2010/catalog',
                 'xmlns:dc': DC_TERMS_NS,
                 'xmlns:pyopds': PYOPDS_NS,
+                'xml:lang': language(),
             },
         )
 
@@ -857,7 +859,7 @@ class OPDSController:
             })
         entries = self._create_book_entries(file_list)
 
-        title = f'Série : {display_name}'
+        title = translate('Série : {name}').format(name=display_name)
         if total_pages > 1:
             title = f'{title} (Page {page} of {total_pages})'
         feed_id = f'urn:series:{hashlib.md5(name.casefold().encode()).hexdigest()}'
@@ -898,7 +900,7 @@ class OPDSController:
                 paths = []
         elif wants_html(self.request):
             return None
-        return navigation_tile('À lire ensuite', 'urn:recommendations', '/opds/recommendations', ACQUISITION_FEED, paths)
+        return navigation_tile(translate('À lire ensuite'), 'urn:recommendations', '/opds/recommendations', ACQUISITION_FEED, paths)
 
     def _handle_recommendations(self):
         try:
@@ -923,7 +925,7 @@ class OPDSController:
             # Why the book is suggested first (one line), then its description
             prepend_summary(entry, ' · '.join(book['reasons']))
         xml = self.feed_generator.generate_feed(
-            'À lire ensuite', 'urn:recommendations', links, entries, subtitle=result.message
+            translate('À lire ensuite'), 'urn:recommendations', links, entries, subtitle=result.message
         )
         self._send_xml_response(xml, 'acquisition')
 
@@ -1115,7 +1117,7 @@ class OPDSController:
         for letter in letters:
             letter_id = f'urn:author-letter:{letter}'
             encoded_letter = quote(letter)
-            display_letter = letter if letter != '#' else '# (Autres)'
+            display_letter = letter if letter != '#' else translate('# (Autres)')
             entries.append({
                 'title': display_letter,
                 'id': letter_id,
@@ -1166,7 +1168,7 @@ class OPDSController:
             author_id = f'urn:author:{hashlib.md5(author.encode()).hexdigest()}'
             encoded_author = quote(author)
             entries.append({
-                'title': f'{author} ({count} livres)',
+                'title': translate('{author} ({count} livres)').format(author=author, count=count),
                 'id': author_id,
                 'links': [
                     (
@@ -1179,8 +1181,8 @@ class OPDSController:
             })
 
         total_pages = self._get_total_pages(total_count, size)
-        display_letter = letter if letter != '#' else '# (Autres)'
-        title = f'Auteurs - {display_letter}'
+        display_letter = letter if letter != '#' else translate('# (Autres)')
+        title = translate('Auteurs - {letter}').format(letter=display_letter)
         if total_pages > 1:
             title = f'{title} (Page {page} of {total_pages})'
 
@@ -1281,7 +1283,7 @@ class OPDSController:
             author = (file_info.get('author') or '').strip()
             if author and author != 'Unknown':
                 entry_links.append(('related', f'/opds/by-author/{quote(author)}?page=1', ACQUISITION_FEED,
-                                    f'Auteur : {author}'))
+                                    translate('Auteur : {author}').format(author=author)))
             for _, genre in fields.get('categories', []):
                 entry_links.append(('related', f'/opds/by-genre/{quote(genre)}?page=1', ACQUISITION_FEED,
                                     f'Genre : {genre}'))
@@ -1319,7 +1321,8 @@ class OPDSController:
             index = meta.get('series_index')
             fields['series'] = (series, index)
             position = format_series_index(index)
-            title = f'Série : {series} (tome {position})' if position else f'Série : {series}'
+            title = (translate('Série : {name} (tome {position})').format(name=series, position=position)
+                     if position else translate('Série : {name}').format(name=series))
             fields['extra_links'] = [('related', f'/opds/series?name={quote(series)}', ACQUISITION_FEED, title)]
         return fields
 

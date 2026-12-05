@@ -9,6 +9,7 @@ import re
 from urllib.parse import parse_qs, urlparse
 
 from controllers.core.http_io import not_modified_since, read_json, send_body
+from controllers.core.i18n import CATALOG_VERSION, language, render
 
 STATIC_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), 'static')
 
@@ -52,7 +53,8 @@ def version_asset_refs(text: str) -> str:
             version = int(os.path.getmtime(os.path.join(STATIC_DIR, match.group(2))))
         except OSError:
             return match.group(0)
-        return f'{match.group(1)}?v={version}"'
+        suffix = f'-en-{CATALOG_VERSION}' if language() == 'en' else ''
+        return f'{match.group(1)}?v={version}{suffix}"'
     return ASSET_REF_RE.sub(versioned, text)
 
 
@@ -80,7 +82,7 @@ def catalog_xslt() -> tuple[str, str]:
     """The catalog XSLT as served (partials included, asset URLs versioned) and its version (hash of the
     content): the feeds reference it as /opds_to_html.xslt?v=<version>, cached for good by the browsers."""
     with open(os.path.join(STATIC_DIR, 'catalog', 'opds_to_html.xslt'), encoding='utf-8') as f:
-        text = version_asset_refs(include_partials(f.read()))
+        text = version_asset_refs(render(include_partials(f.read())))
     return text, hashlib.md5(text.encode('utf-8')).hexdigest()[:12]
 
 
@@ -95,7 +97,8 @@ def catalog_xslt_url() -> str:
 def asset_url(name: str) -> str:
     """URL of a static/ asset, versioned by its modification time (see ASSET_REF_RE)."""
     try:
-        return f'/static/{name}?v={int(os.path.getmtime(os.path.join(STATIC_DIR, name)))}'
+        suffix = f'-en-{CATALOG_VERSION}' if language() == 'en' else ''
+        return f'/static/{name}?v={int(os.path.getmtime(os.path.join(STATIC_DIR, name)))}{suffix}'
     except OSError:
         return f'/static/{name}'
 
@@ -237,18 +240,21 @@ class WebUIController:
         try:
             mtime = int(os.path.getmtime(path))
             last_modified = email.utils.formatdate(mtime, usegmt=True)
-            # Unchanged since the browser's copy: no body (the XSLT polyfill weighs 1.5 MB)
-            if match.group(1) != 'html' and not_modified_since(self.request, mtime):
+            with open(path, 'rb') as f:
+                data = f.read()
+            localized = match.group(1) == 'js' and b'{{t:' in data
+            # Last-Modified alone cannot distinguish a localized asset after a language change.
+            if match.group(1) != 'html' and not localized and not_modified_since(self.request, mtime):
                 send_body(self.request, status=304,
                           headers={'Last-Modified': last_modified, 'Cache-Control': self._cache_control()})
                 return
-            with open(path, 'rb') as f:
-                data = f.read()
             if match.group(1) == 'html':
-                text = version_asset_refs(include_partials(data.decode('utf-8')))
+                text = version_asset_refs(render(include_partials(data.decode('utf-8'))))
                 for old, new in (replacements or {}).items():
                     text = text.replace(old, new)
                 data = text.encode('utf-8')
+            elif localized:
+                data = render(data.decode('utf-8')).encode('utf-8')
         except (OSError, UnicodeDecodeError):
             self._send_error(500, 'Unable to read file')
             return
@@ -256,7 +262,7 @@ class WebUIController:
         if match.group(1) in GZIP_TYPES:
             headers['Vary'] = 'Accept-Encoding'
             if 'gzip' in (self.request.headers.get('Accept-Encoding') or ''):
-                data = _gzipped(path, mtime, data)
+                data = _gzipped(path + ':' + language(), mtime, data)
                 headers['Content-Encoding'] = 'gzip'
         if match.group(1) == 'html':
             headers['Cache-Control'] = 'no-cache'

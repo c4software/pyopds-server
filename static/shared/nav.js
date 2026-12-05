@@ -14,7 +14,7 @@
         account.classList.remove('hidden');
         account.classList.add('flex');
         if (user) {
-            account.title = 'Se déconnecter (' + user + ')';
+            account.title = '{{t:Se déconnecter (}}' + user + ')';
         } else if (location.pathname !== '/login') {
             account.href = '/login?next=' + encodeURIComponent(location.pathname + location.search);
         }

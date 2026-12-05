@@ -39,7 +39,7 @@
         document.getElementById('book-dialog-author-name').textContent = author;
         if (author && author !== 'Unknown') {
             authorEl.href = '/opds/by-author/' + encodeURIComponent(author) + '?page=1';
-            authorEl.title = 'Voir les livres de ' + author;
+            authorEl.title = '{{t:Voir les livres de }}' + author;
         } else {
             authorEl.removeAttribute('href');
             authorEl.removeAttribute('title');
@@ -77,7 +77,7 @@
         const rating = parseFloat(bookField(link, 'rating'));
         if (rating > 0) {
             // Grey stars with the amber ones on top, cut at the rating
-            const label = 'Note : ' + formatRating(rating) + ' sur 5';
+            const label = 'Note : ' + formatRating(rating) + '{{t: sur 5}}';
             const stars = document.createElement('span');
             stars.className = 'book-stars';
             stars.setAttribute('role', 'img');
@@ -99,7 +99,7 @@
             // Tag chip: opens the books of that genre
             const tag = chip(genre, '/opds/by-genre/' + encodeURIComponent(genre) + '?page=1');
             tag.classList.add('inline-flex', 'items-center', 'gap-1');
-            tag.title = 'Voir les livres du genre « ' + genre + ' »';
+            tag.title = '{{t:Voir les livres du genre « }}' + genre + '{{t: »}}';
             const icon = document.createElement('i');
             icon.setAttribute('data-lucide', 'tag');
             icon.className = 'w-3 h-3';
@@ -125,7 +125,7 @@
         description.textContent = summary;
         description.classList.add('clamped');
         more.hidden = true;
-        more.textContent = 'Lire la suite';
+        more.textContent = '{{t:Lire la suite}}';
     }
 
     /** EPUB path relative to the library, from the tile's download link (/download/<path>); null otherwise. */
@@ -215,7 +215,7 @@
         document.getElementById('book-dialog-more').addEventListener('click', function () {
             const description = document.getElementById('book-dialog-description');
             const clamped = description.classList.toggle('clamped');
-            this.textContent = clamped ? 'Lire la suite' : 'Réduire';
+            this.textContent = clamped ? '{{t:Lire la suite}}' : '{{t:Réduire}}';
         });
 
         // Opened from a shared link (#book=urn:book:…)

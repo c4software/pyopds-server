@@ -30,8 +30,8 @@
     function render(state) {
         const read = state.read;
         button.setAttribute('aria-pressed', read ? 'true' : 'false');
-        label.textContent = read ? 'Lu' : 'Marquer comme lu';
-        button.title = read ? 'Marquer comme non lu' : 'Marquer ce livre comme lu';
+        label.textContent = read ? '{{t:Lu}}' : '{{t:Marquer comme lu}}';
+        button.title = read ? '{{t:Marquer comme non lu}}' : '{{t:Marquer ce livre comme lu}}';
         dateBlock.hidden = !read;
         dateInput.value = state.finished_date || '';
         dateInput.max = today();
@@ -62,7 +62,7 @@
             const state = await call('PUT', path, { path: path, read: read });
             if (path === shownPath()) render(state);
         } catch (e) {
-            if (path === shownPath()) button.title = 'Échec de la mise à jour, réessayer';
+            if (path === shownPath()) button.title = '{{t:Échec de la mise à jour, réessayer}}';
         } finally {
             button.disabled = false;
         }
@@ -77,7 +77,7 @@
             const state = await call('PUT', path, { path: path, read: true, finished_date: dateInput.value || null });
             if (path === shownPath()) render(state);
         } catch (e) {
-            if (path === shownPath()) dateInput.title = 'Échec de la mise à jour, réessayer';
+            if (path === shownPath()) dateInput.title = '{{t:Échec de la mise à jour, réessayer}}';
         } finally {
             dateInput.disabled = false;
         }

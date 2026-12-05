@@ -13,6 +13,7 @@ import threading
 import time
 from dataclasses import dataclass, field
 
+from controllers.core.i18n import translate
 from controllers.core.background import shared_instance
 from controllers.library.genres import genre_key
 from controllers.library.metadata_rules import author_key, normalize_author_name
@@ -124,7 +125,7 @@ def score_candidate(candidate: dict, profile: ReadingProfile) -> tuple[float, li
     if author and author in profile.authors:
         # Saturating: the 3rd book read of an author adds little over the 2nd
         score += AUTHOR_WEIGHT * (1 - math.exp(-profile.authors[author]))
-        reasons.append(f'Même auteur : {profile.author_names[author]}')
+        reasons.append(translate('Même auteur : {name}').format(name=profile.author_names[author]))
 
     genres = {genre_key(name): name for name in candidate.get('genres') or [] if genre_key(name)}
     if genres and profile.genres:
@@ -142,13 +143,13 @@ def score_candidate(candidate: dict, profile: ReadingProfile) -> tuple[float, li
         name = profile.series_names[series]
         if index is None or reached is None:
             score += SERIES_UNKNOWN_INDEX_BONUS
-            reasons.append(f'Série entamée : {name}')
+            reasons.append(translate('Série entamée : {name}').format(name=name))
         elif reached < index <= reached + 1:
             score += SERIES_NEXT_BONUS
-            reasons.append(f'Tome suivant de {name}')
+            reasons.append(translate('Tome suivant de {name}').format(name=name))
         elif index > reached:
             score += SERIES_LATER_BONUS
-            reasons.append(f'Suite de {name}')
+            reasons.append(translate('Suite de {name}').format(name=name))
 
     return score, reasons
 
@@ -217,12 +218,12 @@ class RecommendationService:
         opened = {book['path'] for book in history}
 
         if not history:
-            return Recommendations([], 0, 'Aucun historique de lecture synchronisé ne correspond à un livre de la '
-                                          'bibliothèque : lisez et synchronisez un livre pour obtenir des suggestions.')
+            return Recommendations([], 0, translate('Aucun historique de lecture synchronisé ne correspond à un livre de la '
+                                            'bibliothèque : lisez et synchronisez un livre pour obtenir des suggestions.'))
         profile = build_profile(history, time.time())
         if profile.is_empty:
-            return Recommendations([], len(history), 'Aucun livre lu ou en cours : les livres abandonnés ne servent '
-                                                     'pas aux suggestions.')
+            return Recommendations([], len(history), translate('Aucun livre lu ou en cours : les livres abandonnés ne servent '
+                                                       'pas aux suggestions.'))
 
         candidates = []
         series_lookups = 0
@@ -245,7 +246,7 @@ class RecommendationService:
         for book in books:
             info = scanner.book_info(book['path'])
             book.update(relative_path=info['relative_path'], title=info['title'], author=info['author'])
-        message = None if books else 'Aucun livre non lu de la bibliothèque ne ressemble à vos lectures.'
+        message = None if books else translate('Aucun livre non lu de la bibliothèque ne ressemble à vos lectures.')
         return Recommendations(books, len(history), message)
 
 

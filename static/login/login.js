@@ -6,18 +6,18 @@
 
     const TEXTS = {
         signIn: {
-            title: 'Se connecter',
-            intro: 'Retrouvez vos suggestions de lecture et vos statistiques. Le même compte synchronise votre progression sur KoReader et CrossPoint.',
-            submit: 'Se connecter',
-            question: 'Pas encore de compte ?',
-            toggle: 'Créer un compte',
+            title: '{{t:Se connecter}}',
+            intro: '{{t:Retrouvez vos suggestions de lecture et vos statistiques. Le même compte synchronise votre progression sur KoReader et CrossPoint.}}',
+            submit: '{{t:Se connecter}}',
+            question: '{{t:Pas encore de compte ?}}',
+            toggle: '{{t:Créer un compte}}',
         },
         signUp: {
-            title: 'Créer un compte',
-            intro: 'Votre compte vous donne des suggestions de lecture et vos statistiques. Utilisez les mêmes identifiants dans KoReader ou CrossPoint pour synchroniser votre progression.',
-            submit: 'Créer le compte',
-            question: 'Déjà un compte ?',
-            toggle: 'Se connecter',
+            title: '{{t:Créer un compte}}',
+            intro: '{{t:Votre compte vous donne des suggestions de lecture et vos statistiques. Utilisez les mêmes identifiants dans KoReader ou CrossPoint pour synchroniser votre progression.}}',
+            submit: '{{t:Créer le compte}}',
+            question: '{{t:Déjà un compte ?}}',
+            toggle: '{{t:Se connecter}}',
         },
     };
 
@@ -33,9 +33,9 @@
         } catch (e) {
             if (!e.status) throw e;
             const data = e.data;
-            if (data && data.code === 2002) return 'Ce nom d\'utilisateur est déjà pris.';
-            if (data && /disabled/i.test(data.message || '')) return 'La création de comptes est désactivée sur ce serveur.';
-            return 'Nom d\'utilisateur invalide (lettres, chiffres et . _ @ + - uniquement).';
+            if (data && data.code === 2002) return '{{t:Ce nom d\'utilisateur est déjà pris.}}';
+            if (data && /disabled/i.test(data.message || '')) return '{{t:La création de comptes est désactivée sur ce serveur.}}';
+            return '{{t:Nom d\'utilisateur invalide (lettres, chiffres et . _ @ + - uniquement).}}';
         }
     }
 
@@ -45,8 +45,8 @@
             return null;
         } catch (e) {
             if (!e.status) throw e;
-            if (e.status === 401) return 'Utilisateur ou mot de passe incorrect.';
-            return 'Connexion impossible (erreur ' + e.status + ').';
+            if (e.status === 401) return '{{t:Utilisateur ou mot de passe incorrect.}}';
+            return '{{t:Connexion impossible (erreur }}' + e.status + ').';
         }
     }
 
@@ -68,7 +68,7 @@
                     // Rewritten by the server (REGISTRATION_DISABLED)
                     this.registrationOpen = document.getElementById('account-section').dataset.registration === 'open';
                     this.signUp = this.registrationOpen && params.get('signup') === '1';
-                    if (params.get('error')) this.error = 'Utilisateur ou mot de passe incorrect.';
+                    if (params.get('error')) this.error = '{{t:Utilisateur ou mot de passe incorrect.}}';
                     window.PageKit.icons(this);
                 },
 
@@ -82,7 +82,7 @@
                     const user = this.$refs.user.value.trim().toLowerCase();
                     const password = this.$refs.password.value;
                     if (this.signUp && password !== this.$refs.confirm.value) {
-                        this.error = 'Les mots de passe ne correspondent pas.';
+                        this.error = '{{t:Les mots de passe ne correspondent pas.}}';
                         return;
                     }
                     this.busy = true;
@@ -95,7 +95,7 @@
                         }
                         window.location.replace(this.next);
                     } catch (error) {
-                        this.error = 'Serveur injoignable : ' + error.message;
+                        this.error = '{{t:Serveur injoignable : }}' + error.message;
                     } finally {
                         this.busy = false;
                     }

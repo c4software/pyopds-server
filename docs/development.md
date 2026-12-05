@@ -1,5 +1,15 @@
 # Development
 
+## Interface translations
+
+Set `PYOPDS_LANGUAGE=en` to serve the English interface and catalog labels; `fr`
+retains the existing interface. The selection applies to the whole server.
+Translations live in `controllers/core/translations.json`. Server-generated
+labels use `translate()`; static HTML, XSLT, and JavaScript use `{{t:source text}}`
+markers, rendered by the server before delivery. Use complete messages where
+possible, and keep book metadata and user-supplied text out of the translation
+catalog. Changing the translation catalog also changes versioned asset URLs.
+
 ## Docker with hot reload
 
 ```bash
