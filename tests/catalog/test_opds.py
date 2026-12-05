@@ -189,6 +189,10 @@ class TestOPDSCatalog(unittest.TestCase):
             content_type = 'text/css; charset=utf-8' if name.endswith('.css') else 'text/javascript; charset=utf-8'
             with open(os.path.join(catalog_dir, name), 'rb') as f:
                 data = f.read()
+            localized = name.endswith('.js') and b'{{t:' in data
+            if localized:
+                from controllers.core.i18n import render
+                data = render(data.decode('utf-8'), javascript=True).encode('utf-8')
             # Versioned: immutable, gzip-compressed when accepted
             status, headers, body = self._get(f'/static/catalog/{name}?v=1', headers={'Accept-Encoding': 'gzip'})
             self.assertEqual((status, headers.get('Content-Type')), (200, content_type), name)
@@ -199,7 +203,48 @@ class TestOPDSCatalog(unittest.TestCase):
             status, headers, body = self._get(f'/static/catalog/{name}')
             self.assertEqual((status, body, headers.get('Cache-Control')), (200, data, 'no-cache'))
             status, _, _ = self._get(f'/static/catalog/{name}', headers={'If-Modified-Since': headers['Last-Modified']})
-            self.assertEqual(status, 304)
+            # A localized script is re-sent: Last-Modified alone cannot distinguish languages.
+            self.assertEqual(status, 200 if localized else 304)
+
+    def test_english_catalog_and_assets_keep_user_metadata(self):
+        # The server-wide language applies to feeds, XSLT, HTML and scripts, without
+        # translating book metadata; localized gzip responses must not share a cache.
+        with mock.patch.dict(os.environ, {'PYOPDS_LANGUAGE': 'fr'}):
+            _, fr_headers, fr_body = self._get('/static/catalog/library-sync.js', {'Accept-Encoding': 'gzip'})
+            self.assertIn('Recharger la bibliothèque', gzip.decompress(fr_body).decode())
+            _, _, fr_xslt = self._get('/opds_to_html.xslt')
+        with mock.patch.dict(os.environ, {'PYOPDS_LANGUAGE': 'en'}):
+            status, _, body = self._get('/opds/by-author/letter/A')
+            self.assertEqual(status, 200)
+            self.assertIn('Author One (1 books)', body.decode())
+            self.assertIn('urn:author:', body.decode())
+            self.assertEqual(self._parse_feed(body).get('{http://www.w3.org/XML/1998/namespace}lang'), 'en')
+            _, _, body = self._get('/opds/books')
+            self.assertIn('Alpha Title', body.decode())
+            status, _, body = self._get('/opds_to_html.xslt')
+            self.assertEqual(status, 200)
+            ET.fromstring(body)
+            self.assertIn('Search for a book or author', body.decode())
+            self.assertIn('lang="en"', body.decode())
+            self.assertNotEqual(fr_xslt, body)
+            status, _, body = self._get('/static/catalog/library-sync.js', {
+                'Accept-Encoding': 'gzip', 'If-Modified-Since': fr_headers['Last-Modified'],
+            })
+            self.assertEqual(status, 200)
+            self.assertIn('books, ', gzip.decompress(body).decode())
+            status, _, body = self._get('/login')
+            self.assertEqual(status, 200)
+            self.assertIn('Sign in', body.decode())
+            self.assertRegex(body.decode(), r'\?v=\d+-en-[0-9a-f]{12}')
+
+    def test_language_falls_back_and_accepts_locale_variants(self):
+        from controllers.core.i18n import language, render
+        with mock.patch.dict(os.environ, {'PYOPDS_LANGUAGE': 'en-GB'}):
+            self.assertEqual(language(), 'en')
+            self.assertEqual(render('{{t:sign_in_action}}'), 'Sign in')
+        with mock.patch.dict(os.environ, {'PYOPDS_LANGUAGE': 'unsupported'}):
+            self.assertEqual(language(), 'fr')
+            self.assertEqual(render('{{t:sign_in_action}}'), 'Se connecter')
 
     def test_static_subfolder_refuses_traversal(self):
         for path in ('/static/catalog/../server.py', '/static/catalog/..%2Fserver.py', '/static/catalog/%2e%2e/x.js',

@@ -1,0 +1,970 @@
+{
+  "no_reading": {
+    "fr": " : pas de lecture",
+    "en": ": no reading"
+  },
+  "is_further_ahead": {
+    "fr": " est plus loin : ",
+    "en": " is further ahead: "
+  },
+  "book": {
+    "fr": " livre",
+    "en": " book"
+  },
+  "books": {
+    "fr": " livres",
+    "en": " books"
+  },
+  "book_count_separator": {
+    "fr": " livres, ",
+    "en": " books, "
+  },
+  "results": {
+    "fr": " résultat(s)",
+    "en": " results"
+  },
+  "highlight": {
+    "fr": " surlignage",
+    "en": " highlight"
+  },
+  "closing_genre_quote": {
+    "fr": " »",
+    "en": " ”"
+  },
+  "last_30_days": {
+    "fr": " — 30 derniers jours",
+    "en": " — last 30 days"
+  },
+  "position_from": {
+    "fr": ", position de ",
+    "en": ", position from "
+  },
+  "abandoned": {
+    "fr": "Abandonnés",
+    "en": "Abandoned"
+  },
+  "enable_cover_mosaic": {
+    "fr": "Activer la mosaïque de couvertures",
+    "en": "Enable cover mosaic"
+  },
+  "reading_activity": {
+    "fr": "Activité de lecture",
+    "en": "Reading activity"
+  },
+  "refresh": {
+    "fr": "Actualiser",
+    "en": "Refresh"
+  },
+  "display": {
+    "fr": "Affichage",
+    "en": "Display"
+  },
+  "cancel": {
+    "fr": "Annuler",
+    "en": "Cancel"
+  },
+  "unknown_device": {
+    "fr": "Appareil inconnu",
+    "en": "Unknown device"
+  },
+  "devices": {
+    "fr": "Appareils",
+    "en": "Devices"
+  },
+  "afternoon": {
+    "fr": "Après-midi",
+    "en": "Afternoon"
+  },
+  "stop_playback": {
+    "fr": "Arrêter la lecture",
+    "en": "Stop playback"
+  },
+  "stopped_at": {
+    "fr": "Arrêté à ",
+    "en": "Stopped at "
+  },
+  "link_to_a_book": {
+    "fr": "Associer à un livre",
+    "en": "Link to a book"
+  },
+  "link_to_a_book_in_the_catalog": {
+    "fr": "Associer à un livre du catalogue",
+    "en": "Link to a book in the catalog"
+  },
+  "no_book_specified": {
+    "fr": "Aucun livre indiqué.",
+    "en": "No book specified."
+  },
+  "no_books_found": {
+    "fr": "Aucun livre trouvé.",
+    "en": "No books found."
+  },
+  "no_highlights_match_your_search": {
+    "fr": "Aucun surlignage ne correspond à la recherche.",
+    "en": "No highlights match your search."
+  },
+  "no_reading_progress_has_been_synced_for_this_account_yet": {
+    "fr": "Aucune progression synchronisée pour ce compte pour l'instant.",
+    "en": "No reading progress has been synced for this account yet."
+  },
+  "today": {
+    "fr": "Aujourd'hui",
+    "en": "Today"
+  },
+  "author": {
+    "fr": "Auteur",
+    "en": "Author"
+  },
+  "authors": {
+    "fr": "Auteurs",
+    "en": "Authors"
+  },
+  "catalog": {
+    "fr": "Catalogue",
+    "en": "Catalog"
+  },
+  "this_book_has_no_table_of_contents": {
+    "fr": "Ce livre n’a pas de sommaire.",
+    "en": "This book has no table of contents."
+  },
+  "this_book_is_no_longer_in_the_library": {
+    "fr": "Ce livre n’est plus dans la bibliothèque.",
+    "en": "This book is no longer in the library."
+  },
+  "this_username_is_already_taken": {
+    "fr": "Ce nom d'utilisateur est déjà pris.",
+    "en": "This username is already taken."
+  },
+  "change_theme": {
+    "fr": "Changer de thème",
+    "en": "Change theme"
+  },
+  "loading": {
+    "fr": "Chargement…",
+    "en": "Loading…"
+  },
+  "search": {
+    "fr": "Chercher",
+    "en": "Search"
+  },
+  "light": {
+    "fr": "Clair",
+    "en": "Light"
+  },
+  "started_on": {
+    "fr": "Commencé le ",
+    "en": "Started on "
+  },
+  "confirm_password": {
+    "fr": "Confirmer le mot de passe",
+    "en": "Confirm password"
+  },
+  "sign_in": {
+    "fr": "Connectez-vous",
+    "en": "Sign in"
+  },
+  "sign_in_page_title": {
+    "fr": "Connexion",
+    "en": "Sign in"
+  },
+  "unable_to_sign_in_error": {
+    "fr": "Connexion impossible (erreur ",
+    "en": "Unable to sign in (error "
+  },
+  "sign_in_required": {
+    "fr": "Connexion requise",
+    "en": "Sign in required"
+  },
+  "create_account": {
+    "fr": "Créer le compte",
+    "en": "Create account"
+  },
+  "create_an_account": {
+    "fr": "Créer un compte",
+    "en": "Create an account"
+  },
+  "last_page": {
+    "fr": "Dernière page",
+    "en": "Last page"
+  },
+  "last_sync": {
+    "fr": "Dernière synchro ",
+    "en": "Last sync "
+  },
+  "unlink": {
+    "fr": "Dissocier",
+    "en": "Unlink"
+  },
+  "publisher": {
+    "fr": "Du livre",
+    "en": "Publisher"
+  },
+  "scroll": {
+    "fr": "Défilement",
+    "en": "Scroll"
+  },
+  "already_have_an_account": {
+    "fr": "Déjà un compte ?",
+    "en": "Already have an account?"
+  },
+  "disable_cover_mosaic": {
+    "fr": "Désactiver la mosaïque de couvertures",
+    "en": "Disable cover mosaic"
+  },
+  "in_progress": {
+    "fr": "En cours",
+    "en": "In progress"
+  },
+  "save": {
+    "fr": "Enregistrer",
+    "en": "Save"
+  },
+  "error": {
+    "fr": "Erreur ",
+    "en": "Error "
+  },
+  "export_md": {
+    "fr": "Exporter (.md)",
+    "en": "Export (.md)"
+  },
+  "close": {
+    "fr": "Fermer",
+    "en": "Close"
+  },
+  "unable_to_load_progress": {
+    "fr": "Impossible de charger la progression : ",
+    "en": "Unable to load progress: "
+  },
+  "unable_to_load_highlights": {
+    "fr": "Impossible de charger les surlignages : ",
+    "en": "Unable to load highlights: "
+  },
+  "unable_to_open_this_book": {
+    "fr": "Impossible d’ouvrir ce livre.",
+    "en": "Unable to open this book."
+  },
+  "line_spacing": {
+    "fr": "Interligne",
+    "en": "Line spacing"
+  },
+  "day_of_week": {
+    "fr": "Jour de la semaine",
+    "en": "Day of week"
+  },
+  "reading_days": {
+    "fr": "Jours de lecture",
+    "en": "Reading days"
+  },
+  "account_registration_is_disabled_on_this_server": {
+    "fr": "La création de comptes est désactivée sur ce serveur.",
+    "en": "Account registration is disabled on this server."
+  },
+  "wide": {
+    "fr": "Larges",
+    "en": "Wide"
+  },
+  "could_not_save_highlight": {
+    "fr": "Le surlignage n’a pas pu être enregistré : ",
+    "en": "Could not save highlight: "
+  },
+  "reading": {
+    "fr": "Lecture",
+    "en": "Reading"
+  },
+  "playback_stopped": {
+    "fr": "Lecture arrêtée",
+    "en": "Playback stopped"
+  },
+  "audio_playback": {
+    "fr": "Lecture audio",
+    "en": "Audio playback"
+  },
+  "listen_to_this_book": {
+    "fr": "Lecture audio de ce livre",
+    "en": "Listen to this book"
+  },
+  "audio_playback_interrupted": {
+    "fr": "Lecture audio interrompue : ",
+    "en": "Audio playback interrupted: "
+  },
+  "reading_and_statistics": {
+    "fr": "Lecture et statistiques",
+    "en": "Reading and statistics"
+  },
+  "passwords_do_not_match": {
+    "fr": "Les mots de passe ne correspondent pas.",
+    "en": "Passwords do not match."
+  },
+  "read": {
+    "fr": "Lire",
+    "en": "Read"
+  },
+  "read_more": {
+    "fr": "Lire la suite",
+    "en": "Read more"
+  },
+  "book_label": {
+    "fr": "Livre",
+    "en": "Book"
+  },
+  "read_on": {
+    "fr": "Lu le",
+    "en": "Read on"
+  },
+  "margins": {
+    "fr": "Marges",
+    "en": "Margins"
+  },
+  "mark_this_book_as_read": {
+    "fr": "Marquer ce livre comme lu",
+    "en": "Mark this book as read"
+  },
+  "mark_as_read": {
+    "fr": "Marquer comme lu",
+    "en": "Mark as read"
+  },
+  "mark_as_unread": {
+    "fr": "Marquer comme non lu",
+    "en": "Mark as unread"
+  },
+  "morning": {
+    "fr": "Matin",
+    "en": "Morning"
+  },
+  "pause_audio": {
+    "fr": "Mettre la lecture audio en pause",
+    "en": "Pause audio"
+  },
+  "minutes_read": {
+    "fr": "Minutes de lecture",
+    "en": "Minutes read"
+  },
+  "layout": {
+    "fr": "Mise en page",
+    "en": "Layout"
+  },
+  "change_not_saved": {
+    "fr": "Modification non enregistrée : ",
+    "en": "Change not saved: "
+  },
+  "edit": {
+    "fr": "Modifier",
+    "en": "Edit"
+  },
+  "less": {
+    "fr": "Moins",
+    "en": "Less"
+  },
+  "time_of_day": {
+    "fr": "Moment de la journée",
+    "en": "Time of day"
+  },
+  "my_account": {
+    "fr": "Mon compte",
+    "en": "My account"
+  },
+  "password": {
+    "fr": "Mot de passe",
+    "en": "Password"
+  },
+  "invalid_username_letters_numbers_and_only": {
+    "fr": "Nom d'utilisateur invalide (lettres, chiffres et . _ @ + - uniquement).",
+    "en": "Invalid username (letters, numbers, and . _ @ + - only)."
+  },
+  "normal": {
+    "fr": "Normales",
+    "en": "Normal"
+  },
+  "night": {
+    "fr": "Nuit",
+    "en": "Night"
+  },
+  "opening_book": {
+    "fr": "Ouverture du livre…",
+    "en": "Opening book…"
+  },
+  "previous_page": {
+    "fr": "Page précédente",
+    "en": "Previous page"
+  },
+  "next_page": {
+    "fr": "Page suivante",
+    "en": "Next page"
+  },
+  "pages_read": {
+    "fr": "Pages lues",
+    "en": "Pages read"
+  },
+  "default": {
+    "fr": "Par défaut : ",
+    "en": "Default: "
+  },
+  "no_account_yet": {
+    "fr": "Pas encore de compte ?",
+    "en": "No account yet?"
+  },
+  "passage_not_found_in_this_edition": {
+    "fr": "Passage introuvable dans cette édition du livre.",
+    "en": "Passage not found in this edition."
+  },
+  "next_sentence": {
+    "fr": "Phrase suivante",
+    "en": "Next sentence"
+  },
+  "full_screen": {
+    "fr": "Plein écran",
+    "en": "Full screen"
+  },
+  "more": {
+    "fr": "Plus",
+    "en": "More"
+  },
+  "looser": {
+    "fr": "Plus aéré",
+    "en": "Looser"
+  },
+  "larger": {
+    "fr": "Plus grand",
+    "en": "Larger"
+  },
+  "smaller": {
+    "fr": "Plus petit",
+    "en": "Smaller"
+  },
+  "tighter": {
+    "fr": "Plus serré",
+    "en": "Tighter"
+  },
+  "font": {
+    "fr": "Police",
+    "en": "Font"
+  },
+  "position_in_book": {
+    "fr": "Position dans le livre",
+    "en": "Position in book"
+  },
+  "first_page": {
+    "fr": "Première page",
+    "en": "First page"
+  },
+  "exit_full_screen": {
+    "fr": "Quitter le plein écran",
+    "en": "Exit full screen"
+  },
+  "refresh_library": {
+    "fr": "Recharger la bibliothèque",
+    "en": "Refresh library"
+  },
+  "search_label": {
+    "fr": "Rechercher",
+    "en": "Search"
+  },
+  "search_for_a_book_or_author": {
+    "fr": "Rechercher un livre ou un auteur...",
+    "en": "Search for a book or author..."
+  },
+  "search_for_a_passage_note_or_book": {
+    "fr": "Rechercher un passage, une note, un livre…",
+    "en": "Search for a passage, note, or book…"
+  },
+  "search_placeholder": {
+    "fr": "Rechercher...",
+    "en": "Search..."
+  },
+  "resuming_at": {
+    "fr": "Reprise à ",
+    "en": "Resuming at "
+  },
+  "back": {
+    "fr": "Retour",
+    "en": "Back"
+  },
+  "see_reading_suggestions_and_statistics_the_same_account_syncs_yo": {
+    "fr": "Retrouvez vos suggestions de lecture et vos statistiques. Le même compte synchronise votre progression sur KoReader et CrossPoint.",
+    "en": "See reading suggestions and statistics. The same account syncs your progress on KoReader and CrossPoint."
+  },
+  "go_back": {
+    "fr": "Revenir",
+    "en": "Go back"
+  },
+  "show_less": {
+    "fr": "Réduire",
+    "en": "Show less"
+  },
+  "reading_settings_not_saved": {
+    "fr": "Réglages de lecture non enregistrés : ",
+    "en": "Reading settings not saved: "
+  },
+  "replay_sentence": {
+    "fr": "Réécouter la phrase",
+    "en": "Replay sentence"
+  },
+  "sign_in_action": {
+    "fr": "Se connecter",
+    "en": "Sign in"
+  },
+  "sign_out": {
+    "fr": "Se déconnecter",
+    "en": "Sign out"
+  },
+  "server_unreachable": {
+    "fr": "Serveur injoignable : ",
+    "en": "Server unreachable: "
+  },
+  "evening": {
+    "fr": "Soir",
+    "en": "Evening"
+  },
+  "dark": {
+    "fr": "Sombre",
+    "en": "Dark"
+  },
+  "contents": {
+    "fr": "Sommaire",
+    "en": "Contents"
+  },
+  "delete": {
+    "fr": "Supprimer",
+    "en": "Delete"
+  },
+  "delete_this_highlight": {
+    "fr": "Supprimer ce surlignage ?",
+    "en": "Delete this highlight?"
+  },
+  "highlight_label": {
+    "fr": "Surlignage",
+    "en": "Highlight"
+  },
+  "highlights": {
+    "fr": "Surlignages",
+    "en": "Highlights"
+  },
+  "highlights_are_currently_unavailable": {
+    "fr": "Surlignages indisponibles pour le moment.",
+    "en": "Highlights are currently unavailable."
+  },
+  "selection": {
+    "fr": "Sélection",
+    "en": "Selection"
+  },
+  "select_a_passage_to_highlight_or_annotate_it_highlights_from_you": {
+    "fr": "Sélectionnez un passage du livre pour le surligner ou l’annoter. Les surlignages de vos liseuses apparaissent ici aussi.",
+    "en": "Select a passage to highlight or annotate it. Highlights from your readers also appear here."
+  },
+  "sepia": {
+    "fr": "Sépia",
+    "en": "Sepia"
+  },
+  "streak_record": {
+    "fr": "Série (record)",
+    "en": "Streak (record)"
+  },
+  "text_size": {
+    "fr": "Taille du texte",
+    "en": "Text size"
+  },
+  "reading_time": {
+    "fr": "Temps de lecture",
+    "en": "Reading time"
+  },
+  "finished_on": {
+    "fr": "Terminé le ",
+    "en": "Finished on "
+  },
+  "finished": {
+    "fr": "Terminés",
+    "en": "Finished"
+  },
+  "justify_text": {
+    "fr": "Texte justifié",
+    "en": "Justify text"
+  },
+  "theme": {
+    "fr": "Thème",
+    "en": "Theme"
+  },
+  "title_author": {
+    "fr": "Titre, auteur…",
+    "en": "Title, author…"
+  },
+  "reading_tone": {
+    "fr": "Ton de lecture",
+    "en": "Reading tone"
+  },
+  "all_books": {
+    "fr": "Tous les livres",
+    "en": "All books"
+  },
+  "all_highlights": {
+    "fr": "Tous les surlignages",
+    "en": "All highlights"
+  },
+  "all_my_highlights": {
+    "fr": "Tous mes surlignages",
+    "en": "All my highlights"
+  },
+  "download": {
+    "fr": "Télécharger",
+    "en": "Download"
+  },
+  "download_epub": {
+    "fr": "Télécharger l’EPUB",
+    "en": "Download EPUB"
+  },
+  "another_device": {
+    "fr": "Un autre appareil",
+    "en": "Another device"
+  },
+  "username": {
+    "fr": "Utilisateur",
+    "en": "Username"
+  },
+  "incorrect_username_or_password": {
+    "fr": "Utilisateur ou mot de passe incorrect.",
+    "en": "Incorrect username or password."
+  },
+  "defaults": {
+    "fr": "Valeurs par défaut",
+    "en": "Defaults"
+  },
+  "speed": {
+    "fr": "Vitesse",
+    "en": "Speed"
+  },
+  "view_in_catalog": {
+    "fr": "Voir dans le catalogue",
+    "en": "View in catalog"
+  },
+  "view_books_by": {
+    "fr": "Voir les livres de ",
+    "en": "View books by "
+  },
+  "view_books_in_genre": {
+    "fr": "Voir les livres du genre « ",
+    "en": "View books in genre “ "
+  },
+  "voice": {
+    "fr": "Voix",
+    "en": "Voice"
+  },
+  "server_voice": {
+    "fr": "Voix du serveur",
+    "en": "Server voice"
+  },
+  "voice_and_tone": {
+    "fr": "Voix et ton",
+    "en": "Voice and tone"
+  },
+  "voice_and_reading_tone": {
+    "fr": "Voix et ton de lecture",
+    "en": "Voice and reading tone"
+  },
+  "your_highlights": {
+    "fr": "Vos surlignages",
+    "en": "Your highlights"
+  },
+  "your_account_provides_reading_suggestions_and_statistics_use_the": {
+    "fr": "Votre compte vous donne des suggestions de lecture et vos statistiques. Utilisez les mêmes identifiants dans KoReader ou CrossPoint pour synchroniser votre progression.",
+    "en": "Your account provides reading suggestions and statistics. Use the same credentials on KoReader or CrossPoint to sync your progress."
+  },
+  "your_note": {
+    "fr": "Votre note…",
+    "en": "Your note…"
+  },
+  "go_there": {
+    "fr": "Y aller",
+    "en": "Go there"
+  },
+  "paused": {
+    "fr": "en pause",
+    "en": "paused"
+  },
+  "optional_for_statistics": {
+    "fr": "facultatif, pour les statistiques",
+    "en": "optional, for statistics"
+  },
+  "reading_activity_label": {
+    "fr": "lecture",
+    "en": "reading"
+  },
+  "another_device_lowercase": {
+    "fr": "un autre appareil",
+    "en": "another device"
+  },
+  "up_to_date": {
+    "fr": "À jour",
+    "en": "Up to date"
+  },
+  "failed": {
+    "fr": "Échec",
+    "en": "Failed"
+  },
+  "update_failed_try_again": {
+    "fr": "Échec de la mise à jour, réessayer",
+    "en": "Update failed, try again"
+  },
+  "listen": {
+    "fr": "Écouter",
+    "en": "Listen"
+  },
+  "narrow": {
+    "fr": "Étroites",
+    "en": "Narrow"
+  },
+  "just_now": {
+    "fr": "à l'instant",
+    "en": "just now"
+  },
+  "format_locale": {
+    "fr": "fr-FR",
+    "en": "en-US"
+  },
+  "language_code": {
+    "fr": "fr",
+    "en": "en"
+  },
+  "read_next": {
+    "fr": "À lire ensuite",
+    "en": "Read next"
+  },
+  "continue_your_series": {
+    "fr": "Suite de vos séries",
+    "en": "Continue your series"
+  },
+  "read_books": {
+    "fr": "Livres lus",
+    "en": "Read books"
+  },
+  "hide_read_books": {
+    "fr": "Masquer les livres lus",
+    "en": "Hide read books"
+  },
+  "paused_status": {
+    "fr": "En pause",
+    "en": "Paused"
+  },
+  "no_library_books_in_progress": {
+    "fr": "Aucun livre de la bibliothèque en cours de lecture.",
+    "en": "No library books in progress."
+  },
+  "no_next_books_in_your_series_are_available_in_the_library": {
+    "fr": "Aucune suite à lire dans la bibliothèque pour vos séries.",
+    "en": "No next books in your series are available in the library."
+  },
+  "series_name": {
+    "fr": "Série : {name}",
+    "en": "Series: {name}"
+  },
+  "series_name_volume_position": {
+    "fr": "Série : {name} (tome {position})",
+    "en": "Series: {name} (volume {position})"
+  },
+  "author_author": {
+    "fr": "Auteur : {author}",
+    "en": "Author: {author}"
+  },
+  "author_count_books": {
+    "fr": "{author} ({count} livres)",
+    "en": "{author} ({count} books)"
+  },
+  "authors_letter": {
+    "fr": "Auteurs - {letter}",
+    "en": "Authors - {letter}"
+  },
+  "other": {
+    "fr": "# (Autres)",
+    "en": "# (Other)"
+  },
+  "read_percent": {
+    "fr": "Lu à {percent} %",
+    "en": "Read {percent}%"
+  },
+  "volume_position_of_series_you_reached_volume_reached": {
+    "fr": "Tome {position} de {series} · vous en êtes au tome {reached}",
+    "en": "Volume {position} of {series} · you reached volume {reached}"
+  },
+  "same_author_name": {
+    "fr": "Même auteur : {name}",
+    "en": "Same author: {name}"
+  },
+  "started_series_name": {
+    "fr": "Série entamée : {name}",
+    "en": "Started series: {name}"
+  },
+  "next_volume_of_name": {
+    "fr": "Tome suivant de {name}",
+    "en": "Next volume of {name}"
+  },
+  "more_from_name": {
+    "fr": "Suite de {name}",
+    "en": "More from {name}"
+  },
+  "no_synced_reading_history_matches_a_library_book_read_and_sync_a": {
+    "fr": "Aucun historique de lecture synchronisé ne correspond à un livre de la bibliothèque : lisez et synchronisez un livre pour obtenir des suggestions.",
+    "en": "No synced reading history matches a library book. Read and sync a book to get suggestions."
+  },
+  "no_finished_or_in_progress_books_abandoned_books_are_not_used_fo": {
+    "fr": "Aucun livre lu ou en cours : les livres abandonnés ne servent pas aux suggestions.",
+    "en": "No finished or in-progress books: abandoned books are not used for suggestions."
+  },
+  "no_unread_library_books_are_similar_to_your_reading_history": {
+    "fr": "Aucun livre non lu de la bibliothèque ne ressemble à vos lectures.",
+    "en": "No unread library books are similar to your reading history."
+  },
+  "read_status": {
+    "fr": "Lu",
+    "en": "Read"
+  },
+  "last_30_days_heading": {
+    "fr": "30 derniers jours",
+    "en": "Last 30 days"
+  },
+  "searching": {
+    "fr": "Recherche…",
+    "en": "Searching…"
+  },
+  "search_failed": {
+    "fr": "Recherche impossible : ",
+    "en": "Search failed: "
+  },
+  "sign_out_account_prefix": {
+    "fr": "Se déconnecter (",
+    "en": "Sign out ("
+  },
+  "unable_to_read_book_text": {
+    "fr": "Texte du livre illisible",
+    "en": "Unable to read book text"
+  },
+  "mon": {
+    "fr": "Lun",
+    "en": "Mon"
+  },
+  "tue": {
+    "fr": "Mar",
+    "en": "Tue"
+  },
+  "wed": {
+    "fr": "Mer",
+    "en": "Wed"
+  },
+  "thu": {
+    "fr": "Jeu",
+    "en": "Thu"
+  },
+  "fri": {
+    "fr": "Ven",
+    "en": "Fri"
+  },
+  "sat": {
+    "fr": "Sam",
+    "en": "Sat"
+  },
+  "sun": {
+    "fr": "Dim",
+    "en": "Sun"
+  },
+  "no_highlights_have_been_synced_yet_enable_highlight_syncing_on_y": {
+    "fr": "Aucun surlignage synchronisé pour l'instant : activez la synchronisation des clippings sur la liseuse.",
+    "en": "No highlights have been synced yet. Enable highlight syncing on your reader."
+  },
+  "e_g_a_low_voice_a_storytelling_tone_and_slow_reading": {
+    "fr": "Ex. : voix grave et posée, ton de conteur, lecture lente, chuchotée dans les passages inquiétants",
+    "en": "E.g. a low voice, a storytelling tone, and slow reading"
+  },
+  "voice_and_tone_are_saved_for_this_book_speed_is_saved_in_this_br": {
+    "fr": "La voix et le ton sont gardés pour ce livre ; la vitesse, dans ce navigateur. Le texte est envoyé au serveur de synthèse vocale quelques paragraphes à la fois.",
+    "en": "Voice and tone are saved for this book; speed is saved in this browser. Text is sent to the speech server a few paragraphs at a time."
+  },
+  "refresh_library_summary_prefix": {
+    "fr": "Recharger la bibliothèque (",
+    "en": "Refresh library ("
+  },
+  "highlights_count_suffix": {
+    "fr": " surlignages",
+    "en": " highlights"
+  },
+  "to_sync_your_position_statistics_and_highlights_with_your_reader": {
+    "fr": " pour synchroniser la position, les statistiques et les surlignages avec vos liseuses.",
+    "en": " to sync your position, statistics, and highlights with your readers."
+  },
+  "out_of_5": {
+    "fr": " sur 5",
+    "en": " out of 5"
+  },
+  "of": {
+    "fr": " sur ",
+    "en": " of "
+  },
+  "audio_cannot_be_played_by_this_browser": {
+    "fr": "Audio illisible par le navigateur",
+    "en": "Audio cannot be played by this browser"
+  },
+  "recent_highlights": {
+    "fr": "Derniers surlignages",
+    "en": "Recent highlights"
+  },
+  "catalog_my_library": {
+    "fr": "My Library",
+    "en": "My Library"
+  },
+  "catalog_all_books": {
+    "fr": "All Books",
+    "en": "All Books"
+  },
+  "catalog_recent_books": {
+    "fr": "Recent Books",
+    "en": "Recent Books"
+  },
+  "catalog_by_year": {
+    "fr": "By Year",
+    "en": "By Year"
+  },
+  "catalog_by_author": {
+    "fr": "By Author",
+    "en": "By Author"
+  },
+  "catalog_by_genre": {
+    "fr": "By Genre",
+    "en": "By Genre"
+  },
+  "catalog_library": {
+    "fr": "Library",
+    "en": "Library"
+  },
+  "catalog_all_books_page": {
+    "fr": "All Books (Page {page} of {total})",
+    "en": "All Books (Page {page} of {total})"
+  },
+  "catalog_page_suffix": {
+    "fr": "{title} (Page {page} of {total})",
+    "en": "{title} (Page {page} of {total})"
+  },
+  "catalog_count_books": {
+    "fr": "{name} ({count} books)",
+    "en": "{name} ({count} books)"
+  },
+  "catalog_year": {
+    "fr": "Year {year}",
+    "en": "Year {year}"
+  },
+  "catalog_genre": {
+    "fr": "Genre {name}",
+    "en": "Genre {name}"
+  },
+  "catalog_search_results": {
+    "fr": "Search results for \"{query}\"",
+    "en": "Search results for \"{query}\""
+  },
+  "catalog_genre_label": {
+    "fr": "Genre : {genre}",
+    "en": "Genre : {genre}"
+  },
+  "catalog_files_on_disk": {
+    "fr": "Files on disk",
+    "en": "Files on disk"
+  },
+  "catalog_system_collection": {
+    "fr": "System collection",
+    "en": "System collection"
+  }
+}

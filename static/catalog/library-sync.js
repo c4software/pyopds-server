@@ -25,7 +25,7 @@
         if (result.added) parts.push('+' + result.added);
         if (result.removed) parts.push('−' + result.removed);
         if (result.updated) parts.push('~' + result.updated);
-        return parts.length ? parts.join(' ') : 'À jour';
+        return parts.length ? parts.join(' ') : '{{t:up_to_date}}';
     }
 
     async function sync() {
@@ -35,11 +35,11 @@
         icon.classList.add('animate-spin');
         try {
             const result = await window.PageKit.fetchJson('/webui/library/sync', 'POST', {});
-            button.title = 'Recharger la bibliothèque (' + result.total + ' livres, ' + summary(result) + ')';
+            button.title = '{{t:refresh_library_summary_prefix}}' + result.total + '{{t:book_count_separator}}' + summary(result) + ')';
             show(summary(result));
             if (result.added || result.removed || result.updated) window.location.reload();
         } catch (e) {
-            show(window.PageKit.signedOut(e) ? 'Connexion requise' : 'Échec');
+            show(window.PageKit.signedOut(e) ? '{{t:sign_in_required}}' : '{{t:failed}}');
         } finally {
             icon.classList.remove('animate-spin');
             button.disabled = false;

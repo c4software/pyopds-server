@@ -235,7 +235,7 @@
             never asked when the run is over (stopped, or restarted with another voice). */
         function prepare(request, id) {
             const result = chain.then(function () {
-                if (id !== run) throw new Error('Lecture arrêtée');
+                if (id !== run) throw new Error('{{t:playback_stopped}}');
                 return options.speech(request.text);
             });
             chain = result.catch(function () {});
@@ -346,7 +346,7 @@
                     URL.revokeObjectURL(url);
                 };
                 const onEnded = function () { cleanup(); resolve(); };
-                const onFailed = function () { cleanup(); reject(new Error('Audio illisible par le navigateur')); };
+                const onFailed = function () { cleanup(); reject(new Error('{{t:audio_cannot_be_played_by_this_browser}}')); };
                 stopPlaying = function () { cleanup(); resolve(); };
                 audio.addEventListener('timeupdate', onTime);
                 audio.addEventListener('ended', onEnded);
@@ -373,7 +373,7 @@
                     try {
                         await fill(id);
                     } catch (e) {
-                        if (id === run) fail('Texte du livre illisible');
+                        if (id === run) fail('{{t:unable_to_read_book_text}}');
                         return;
                     }
                     if (id !== run) return;
