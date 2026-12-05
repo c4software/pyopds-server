@@ -68,7 +68,7 @@
                             this.signIn();
                             return;
                         }
-                        this.error = '{{t:Impossible de charger les surlignages : }}' + e.message;
+                        this.error = '{{t:unable_to_load_highlights}}' + e.message;
                     } finally {
                         this.loading = false;
                         window.PageKit.icons(this);
@@ -94,8 +94,8 @@
 
                 get summary() {
                     const shown = this.shown.reduce(function (n, group) { return n + group.clips.length; }, 0);
-                    const label = (count) => count + '{{t: surlignage}}' + (count > 1 ? 's' : '');
-                    return shown === this.total ? label(this.total) : label(shown) + '{{t: sur }}' + this.total;
+                    const label = (count) => count + '{{t:highlight}}' + (count > 1 ? 's' : '');
+                    return shown === this.total ? label(this.total) : label(shown) + '{{t:of}}' + this.total;
                 },
 
                 /** Markdown export of the selected library book, else of every book. */

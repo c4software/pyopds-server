@@ -13,7 +13,7 @@
     <xsl:variable name="system-tiles" select="' urn:reading urn:series-next urn:recommendations urn:all-books urn:recent-books urn:by-year urn:by-author urn:by-genre '"/>
 
     <xsl:template match="/atom:feed">
-        <html lang="{{t:fr}}">
+        <html lang="{{t:language_code}}">
             <head>
                 <title><xsl:value-of select="atom:title"/></title>
                 <!-- Installable web app and icons (static/partials/app.html, included by serve_xslt) -->
@@ -37,7 +37,7 @@
                 <div class="bg-white/80 backdrop-blur-sm sticky top-0 z-10 shadow-sm px-4 py-2.5 flex items-center gap-3 dark:bg-slate-800/80 dark:shadow-slate-700">
                     <a id="back-button" class="hidden items-center text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200 gap-1.5 flex-shrink-0" style="text-decoration: none;">
                         <i data-lucide="arrow-left" class="w-4 h-4"></i>
-                        <span class="text-sm">{{t:Retour}}</span>
+                        <span class="text-sm">{{t:back}}</span>
                     </a>
                     <!-- Shrinks (truncated) so that the header buttons always fit on a phone -->
                     <h1 class="text-lg font-light text-slate-800 truncate min-w-0 dark:text-slate-200"><xsl:value-of select="atom:title"/></h1>
@@ -48,13 +48,13 @@
                                 type="text"
                                 name="q"
                                 id="search-input"
-                                placeholder="{{t:Rechercher...}}"
+                                placeholder="{{t:search_placeholder}}"
                                 class="w-full h-7 px-3 pr-8 text-sm rounded-md border border-slate-300 bg-white text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-400 dark:bg-slate-700 dark:border-slate-600 dark:text-slate-100 dark:placeholder-slate-400 dark:focus:ring-slate-500"
                             />
                             <button
                                 type="submit"
                                 class="absolute right-1.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300"
-                                title="{{t:Rechercher}}"
+                                title="{{t:search_label}}"
                             >
                                 <i data-lucide="search" class="w-4 h-4"></i>
                             </button>
@@ -64,15 +64,15 @@
                     <div class="flex-grow md:hidden"></div>
                     <div id="quick-links" class="flex items-center gap-2.5 sm:gap-3 flex-shrink-0">
                         <!-- Mobile search toggle button -->
-                        <button id="search-toggle" type="button" class="md:hidden text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200" title="{{t:Rechercher}}">
+                        <button id="search-toggle" type="button" class="md:hidden text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200" title="{{t:search_label}}">
                             <i data-lucide="search" class="w-4 h-4"></i>
                         </button>
                         <!-- Library sync (static/catalog/library-sync.js): signed-in readers, everyone without accounts -->
-                        <button id="library-sync" type="button" class="hidden items-center gap-1 text-slate-600 hover:text-slate-900 disabled:opacity-60 dark:text-slate-400 dark:hover:text-slate-200" title="{{t:Recharger la bibliothèque}}">
+                        <button id="library-sync" type="button" class="hidden items-center gap-1 text-slate-600 hover:text-slate-900 disabled:opacity-60 dark:text-slate-400 dark:hover:text-slate-200" title="{{t:refresh_library}}">
                             <i id="library-sync-icon" data-lucide="refresh-cw" class="w-4 h-4"></i>
                             <span id="library-sync-status" class="text-xs" hidden="hidden"></span>
                         </button>
-                        <button id="mosaic-toggle" type="button" aria-pressed="false" class="text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200" title="{{t:Activer la mosaïque de couvertures}}">
+                        <button id="mosaic-toggle" type="button" aria-pressed="false" class="text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200" title="{{t:enable_cover_mosaic}}">
                             <i id="mosaic-toggle-on-icon" class="hidden w-4 h-4" data-lucide="image"></i>
                             <i id="mosaic-toggle-off-icon" class="w-4 h-4" data-lucide="image-off"></i>
                         </button>
@@ -91,7 +91,7 @@
                             type="text"
                             name="q"
                             id="mobile-search-input"
-                            placeholder="{{t:Rechercher un livre ou un auteur...}}"
+                            placeholder="{{t:search_for_a_book_or_author}}"
                             class="flex-grow h-9 px-3 text-sm rounded-md border border-slate-300 bg-white text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-400 dark:bg-slate-700 dark:border-slate-600 dark:text-slate-100 dark:placeholder-slate-400 dark:focus:ring-slate-500"
                         />
                         <button type="submit" class="px-3 py-2 bg-slate-700 text-white rounded-md hover:bg-slate-600 dark:bg-slate-600 dark:hover:bg-slate-500">
@@ -133,7 +133,7 @@
                             <div class="flex-grow h-px bg-gradient-to-r from-transparent via-slate-300 to-transparent dark:via-slate-700"></div>
                             <div class="flex items-center gap-2 text-slate-500 dark:text-slate-400">
                                 <i data-lucide="hard-drive" class="w-5 h-5"></i>
-                                <span class="text-sm font-medium uppercase tracking-wider">Files on disk</span>
+                                <span class="text-sm font-medium uppercase tracking-wider">{{t:catalog_files_on_disk}}</span>
                             </div>
                             <div class="flex-grow h-px bg-gradient-to-r from-transparent via-slate-300 to-transparent dark:via-slate-700"></div>
                         </div>
@@ -172,13 +172,13 @@
                                     <!-- Pagination Controls -->
                                     <div class="flex items-center gap-2">
                                         <!-- First Page (href set by setupPagination) -->
-                                        <a id="first-page" hidden="hidden" class="p-2 rounded-md bg-white text-slate-600 hover:bg-slate-100 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 shadow-sm transition-colors" title="{{t:Première page}}">
+                                        <a id="first-page" hidden="hidden" class="p-2 rounded-md bg-white text-slate-600 hover:bg-slate-100 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 shadow-sm transition-colors" title="{{t:first_page}}">
                                                 <i data-lucide="chevrons-left" class="w-5 h-5"></i>
                                             </a>
 
                                         <!-- Previous Page -->
                                         <xsl:if test="atom:link[@rel='previous']">
-                                            <a href="{atom:link[@rel='previous']/@href}" class="p-2 rounded-md bg-white text-slate-600 hover:bg-slate-100 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 shadow-sm transition-colors" title="{{t:Page précédente}}">
+                                            <a href="{atom:link[@rel='previous']/@href}" class="p-2 rounded-md bg-white text-slate-600 hover:bg-slate-100 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 shadow-sm transition-colors" title="{{t:previous_page}}">
                                                 <i data-lucide="chevron-left" class="w-5 h-5"></i>
                                             </a>
                                         </xsl:if>
@@ -188,13 +188,13 @@
 
                                         <!-- Next Page -->
                                         <xsl:if test="atom:link[@rel='next']">
-                                            <a href="{atom:link[@rel='next']/@href}" class="p-2 rounded-md bg-white text-slate-600 hover:bg-slate-100 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 shadow-sm transition-colors" title="{{t:Page suivante}}">
+                                            <a href="{atom:link[@rel='next']/@href}" class="p-2 rounded-md bg-white text-slate-600 hover:bg-slate-100 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 shadow-sm transition-colors" title="{{t:next_page}}">
                                                 <i data-lucide="chevron-right" class="w-5 h-5"></i>
                                             </a>
                                         </xsl:if>
 
                                         <!-- Last Page (href set by setupPagination) -->
-                                        <a id="last-page" hidden="hidden" class="p-2 rounded-md bg-white text-slate-600 hover:bg-slate-100 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 shadow-sm transition-colors" title="{{t:Dernière page}}">
+                                        <a id="last-page" hidden="hidden" class="p-2 rounded-md bg-white text-slate-600 hover:bg-slate-100 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 shadow-sm transition-colors" title="{{t:last_page}}">
                                                 <i data-lucide="chevrons-right" class="w-5 h-5"></i>
                                             </a>
                                     </div>
@@ -207,7 +207,7 @@
                 <!-- Book details: filled from the data-* attributes of the clicked book tile -->
                 <dialog id="book-dialog" class="book-dialog bg-white text-slate-800 shadow-2xl dark:bg-slate-800 dark:text-slate-100" aria-labelledby="book-dialog-title">
                     <div class="relative p-5 sm:p-7">
-                        <button type="button" id="book-dialog-close" class="absolute top-3 right-3 p-2 rounded-full text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-slate-100" title="{{t:Fermer}}" aria-label="{{t:Fermer}}">
+                        <button type="button" id="book-dialog-close" class="absolute top-3 right-3 p-2 rounded-full text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-slate-100" title="{{t:close}}" aria-label="{{t:close}}">
                             <i data-lucide="x" class="w-5 h-5"></i>
                         </button>
                         <div class="flex flex-col sm:flex-row gap-5 sm:gap-7">
@@ -237,39 +237,39 @@
                                     <!-- Web reader (static/reader/reader.html), href set by static/catalog/book-sheet.js -->
                                     <a id="book-dialog-open" class="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-5 py-2.5 rounded-lg bg-teal-700 text-white font-medium shadow hover:bg-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-400 dark:bg-teal-500 dark:text-slate-900 dark:hover:bg-teal-400" hidden="hidden">
                                         <i data-lucide="book-open" class="w-4 h-4"></i>
-                                        <span>{{t:Lire}}</span>
+                                        <span>{{t:read}}</span>
                                     </a>
                                     <a id="book-dialog-download" class="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-5 py-2.5 rounded-lg bg-slate-800 text-white font-medium shadow hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-400 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white" download="">
                                         <i data-lucide="download" class="w-4 h-4"></i>
-                                        <span>{{t:Télécharger}}</span>
+                                        <span>{{t:download}}</span>
                                     </a>
                                     <!-- Signed-in readers only (static/catalog/read-status.js) -->
                                     <button type="button" id="book-dialog-read" class="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-5 py-2.5 rounded-lg border border-slate-300 text-slate-700 font-medium hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-slate-400 disabled:opacity-60 aria-pressed:border-emerald-300 aria-pressed:bg-emerald-50 aria-pressed:text-emerald-800 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-700 dark:aria-pressed:border-emerald-700 dark:aria-pressed:bg-emerald-950 dark:aria-pressed:text-emerald-200" aria-pressed="false" hidden="hidden">
                                         <i data-lucide="book-check" class="w-4 h-4"></i>
-                                        <span id="book-dialog-read-label">{{t:Marquer comme lu}}</span>
+                                        <span id="book-dialog-read-label">{{t:mark_as_read}}</span>
                                     </button>
                                 </div>
                                 <!-- Day the book was read, once marked as read (static/catalog/read-status.js) -->
                                 <label id="book-dialog-read-date-block" class="mt-3 flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300" hidden="hidden">
-                                    <span>{{t:Lu le}}</span>
+                                    <span>{{t:read_on}}</span>
                                     <input type="date" id="book-dialog-read-date" class="px-2 py-1 rounded-md border border-slate-300 bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-400 disabled:opacity-60 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:[color-scheme:dark]"/>
-                                    <span id="book-dialog-read-date-hint" class="text-xs text-slate-400">{{t:facultatif, pour les statistiques}}</span>
+                                    <span id="book-dialog-read-date-hint" class="text-xs text-slate-400">{{t:optional_for_statistics}}</span>
                                 </label>
                                 <div id="book-dialog-description-block" class="mt-6" hidden="hidden">
                                     <p id="book-dialog-description" class="book-description text-sm leading-relaxed text-slate-700 dark:text-slate-300"></p>
-                                    <button type="button" id="book-dialog-more" class="mt-2 text-sm font-medium text-indigo-700 hover:underline dark:text-indigo-300" hidden="hidden">{{t:Lire la suite}}</button>
+                                    <button type="button" id="book-dialog-more" class="mt-2 text-sm font-medium text-indigo-700 hover:underline dark:text-indigo-300" hidden="hidden">{{t:read_more}}</button>
                                 </div>
                                 <!-- The signed-in reader's clippings of the book (static/catalog/book-clippings.js) -->
                                 <div id="book-dialog-clippings-block" class="mt-6" hidden="hidden">
                                     <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
                                         <h3 class="flex items-center gap-1.5 text-sm font-semibold text-slate-700 dark:text-slate-200">
                                             <i data-lucide="highlighter" class="w-4 h-4"></i>
-                                            <span>{{t:Vos surlignages}}</span>
+                                            <span>{{t:your_highlights}}</span>
                                             <span id="book-dialog-clippings-count" class="font-normal text-slate-500 dark:text-slate-400"></span>
                                         </h3>
                                         <div class="flex-grow"></div>
-                                        <a id="book-dialog-clippings-export" download="" class="text-sm text-indigo-700 hover:underline dark:text-indigo-300">{{t:Exporter (.md)}}</a>
-                                        <a href="/clippings" class="text-sm text-indigo-700 hover:underline dark:text-indigo-300">{{t:Tous mes surlignages}}</a>
+                                        <a id="book-dialog-clippings-export" download="" class="text-sm text-indigo-700 hover:underline dark:text-indigo-300">{{t:export_md}}</a>
+                                        <a href="/clippings" class="text-sm text-indigo-700 hover:underline dark:text-indigo-300">{{t:all_my_highlights}}</a>
                                     </div>
                                     <ul id="book-dialog-clippings" class="mt-3 flex flex-col gap-3"></ul>
                                     <template id="book-dialog-clipping-template">
@@ -320,7 +320,7 @@
                                 <div class="text-4xl font-bold text-slate-600 dark:text-slate-300 mb-2">
                                     <xsl:value-of select="substring-after(atom:id, 'urn:author-letter:')"/>
                                 </div>
-                                <div class="text-sm text-slate-500 mt-1 dark:text-slate-400">{{t:Auteurs}}</div>
+                                <div class="text-sm text-slate-500 mt-1 dark:text-slate-400">{{t:authors}}</div>
                             </xsl:when>
                             <xsl:otherwise>
                                 <i class="w-12 h-12 text-slate-400 mb-3 transition-colors dark:text-slate-500">
@@ -452,9 +452,9 @@
     <!-- Kind of a navigation tile, under its title -->
     <xsl:template name="tile-kind">
         <xsl:choose>
-            <xsl:when test="contains($system-tiles, concat(' ', atom:id, ' '))">System collection</xsl:when>
+            <xsl:when test="contains($system-tiles, concat(' ', atom:id, ' '))">{{t:catalog_system_collection}}</xsl:when>
             <xsl:when test="starts-with(atom:id, 'urn:genre:')">Genre</xsl:when>
-            <xsl:when test="starts-with(atom:id, 'urn:author:')">{{t:Auteur}}</xsl:when>
+            <xsl:when test="starts-with(atom:id, 'urn:author:')">{{t:author}}</xsl:when>
             <xsl:otherwise>Collection</xsl:otherwise>
         </xsl:choose>
     </xsl:template>

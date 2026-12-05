@@ -254,7 +254,7 @@ class WebUIController:
                     text = text.replace(old, new)
                 data = text.encode('utf-8')
             elif localized:
-                data = render(data.decode('utf-8')).encode('utf-8')
+                data = render(data.decode('utf-8'), javascript=True).encode('utf-8')
         except (OSError, UnicodeDecodeError):
             self._send_error(500, 'Unable to read file')
             return

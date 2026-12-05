@@ -31,7 +31,7 @@
         const button = document.getElementById('mosaic-toggle');
         if (!button) return;
         button.setAttribute('aria-pressed', value ? 'true' : 'false');
-        button.title = value ? '{{t:Désactiver la mosaïque de couvertures}}' : '{{t:Activer la mosaïque de couvertures}}';
+        button.title = value ? '{{t:disable_cover_mosaic}}' : '{{t:enable_cover_mosaic}}';
         document.getElementById('mosaic-toggle-on-icon').classList.toggle('hidden', !value);
         document.getElementById('mosaic-toggle-off-icon').classList.toggle('hidden', value);
     }

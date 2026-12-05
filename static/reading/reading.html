@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="{{t:fr}}">
+<html lang="{{t:language_code}}">
 <head>
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <title>{{t:Lecture et statistiques}}</title>
+    <title>{{t:reading_and_statistics}}</title>
     <!--#include page-head -->
     <link rel="stylesheet" href="/static/reading/reading.css"/>
     <script src="/static/reading/reading.js" defer></script>
@@ -12,7 +12,7 @@
 <!-- Templates of the `reading` component (static/reading/reading.js). Icons: <i data-lucide> placeholders, replaced by
      lucide.createIcons() after each render; never put an Alpine directive on them except a static :data-lucide. -->
 <body x-data="reading" class="bg-slate-50 font-sans dark:bg-slate-900 text-slate-800 dark:text-slate-200 min-h-screen">
-    <!--#include header title="{{t:Lecture}}" -->
+    <!--#include header title="{{t:reading}}" -->
 
     <main x-show="ready" x-cloak class="flex p-4 sm:p-6 max-w-6xl mx-auto flex-col gap-8">
         <!--#include load-status -->
@@ -27,7 +27,7 @@
         </div>
 
         <section x-show="showActivity">
-            <h2 class="section-title"><i data-lucide="calendar-days" class="w-4 h-4"></i>{{t:Activité de lecture}}</h2>
+            <h2 class="section-title"><i data-lucide="calendar-days" class="w-4 h-4"></i>{{t:reading_activity}}</h2>
             <div class="card p-4">
                 <div id="heatmap" x-ref="heatmap" class="heatmap-scroll">
                     <div class="heatmap-months">
@@ -40,9 +40,9 @@
                     </div>
                 </div>
                 <div class="flex items-center justify-end gap-1 mt-2 text-xs text-slate-500 dark:text-slate-400">
-                    <span>{{t:Moins}}</span>
+                    <span>{{t:less}}</span>
                     <span class="heat-cell heat-0"></span><span class="heat-cell heat-1"></span><span class="heat-cell heat-2"></span><span class="heat-cell heat-3"></span><span class="heat-cell heat-4"></span>
-                    <span>{{t:Plus}}</span>
+                    <span>{{t:more}}</span>
                 </div>
             </div>
             <div class="grid gap-3 md:grid-cols-3 mt-3">
@@ -53,22 +53,22 @@
                             <div class="bar-slot" @mouseenter="showTip($event, bar.tip)" @mouseleave="hideTip()"><div class="bar" :style="'height:' + bar.height + '%'"></div></div>
                         </template>
                     </div>
-                    <div class="bars-axis"><span x-text="daily.start"></span><span x-text="daily.max"></span><span>{{t:Aujourd'hui}}</span></div>
+                    <div class="bars-axis"><span x-text="daily.start"></span><span x-text="daily.max"></span><span>{{t:today}}</span></div>
                 </div>
                 <div x-show="tod.length" class="card p-4">
-                    <h3 class="card-title">{{t:Moment de la journée}}</h3>
+                    <h3 class="card-title">{{t:time_of_day}}</h3>
                     <template x-for="row in tod" :key="row.label">
                         <div class="hbar"><span x-text="row.label"></span><div class="progress-track"><div class="progress-fill" :style="'width:' + row.width + '%'"></div></div><span class="value" x-text="row.value"></span></div>
                     </template>
                 </div>
                 <div x-show="dow.length" class="card p-4">
-                    <h3 class="card-title">{{t:Jour de la semaine}}</h3>
+                    <h3 class="card-title">{{t:day_of_week}}</h3>
                     <template x-for="row in dow" :key="row.label">
                         <div class="hbar"><span x-text="row.label"></span><div class="progress-track"><div class="progress-fill" :style="'width:' + row.width + '%'"></div></div><span class="value" x-text="row.value"></span></div>
                     </template>
                 </div>
                 <div x-show="devices.length" class="card p-4">
-                    <h3 class="card-title">{{t:Appareils}}</h3>
+                    <h3 class="card-title">{{t:devices}}</h3>
                     <ul class="space-y-2 text-sm">
                         <template x-for="device in devices" :key="device.key">
                             <li class="flex items-start gap-2">
@@ -101,7 +101,7 @@
                                             <div class="progress-track flex-1"><div class="progress-fill" :style="'width:' + book.progress + '%'"></div></div>
                                             <span class="text-xs font-medium" x-text="book.percent"></span>
                                         </div>
-                                        <div class="text-xs text-slate-500 dark:text-slate-400 mt-1"><span x-text="book.meta"></span><template x-if="book.paused"><span> <span class="badge">{{t:en pause}}</span></span></template></div>
+                                        <div class="text-xs text-slate-500 dark:text-slate-400 mt-1"><span x-text="book.meta"></span><template x-if="book.paused"><span> <span class="badge">{{t:paused}}</span></span></template></div>
                                         <div x-show="book.started" class="text-xs text-slate-500 dark:text-slate-400" x-text="book.started"></div>
                                         <ul x-show="book.devices.length" class="mt-2 space-y-1 text-xs text-slate-500 dark:text-slate-400">
                                             <template x-for="row in book.devices" :key="row.key">
@@ -117,16 +117,16 @@
                                 <!-- Books the hashes did not match: associate them by hand with a library EPUB -->
                                 <template x-if="book.linkable">
                                     <div class="flex flex-wrap gap-3 mt-2">
-                                        <button type="button" @click="openLink(book)" class="inline-flex items-center gap-1 text-xs text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"><i data-lucide="link" class="w-3.5 h-3.5"></i>{{t:Associer à un livre}}</button>
+                                        <button type="button" @click="openLink(book)" class="inline-flex items-center gap-1 text-xs text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"><i data-lucide="link" class="w-3.5 h-3.5"></i>{{t:link_to_a_book}}</button>
                                     </div>
                                 </template>
                                 <template x-if="!book.linkable">
                                     <div class="flex flex-wrap gap-3 mt-2">
-                                        <a class="inline-flex items-center gap-1 text-xs font-medium text-teal-700 hover:text-teal-900 dark:text-teal-300 dark:hover:text-teal-200" :href="book.read"><i data-lucide="book-open" class="w-3.5 h-3.5"></i><span x-text="book.reading ? 'Continuer la lecture' : '{{t:Lire}}'"></span></a>
-                                        <a class="inline-flex items-center gap-1 text-xs text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200" :href="book.catalog"><i data-lucide="library" class="w-3.5 h-3.5"></i>{{t:Voir dans le catalogue}}</a>
-                                        <a class="inline-flex items-center gap-1 text-xs text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200" :href="book.download"><i data-lucide="download" class="w-3.5 h-3.5"></i>{{t:Télécharger}}</a>
+                                        <a class="inline-flex items-center gap-1 text-xs font-medium text-teal-700 hover:text-teal-900 dark:text-teal-300 dark:hover:text-teal-200" :href="book.read"><i data-lucide="book-open" class="w-3.5 h-3.5"></i><span x-text="book.reading ? 'Continuer la lecture' : '{{t:read}}'"></span></a>
+                                        <a class="inline-flex items-center gap-1 text-xs text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200" :href="book.catalog"><i data-lucide="library" class="w-3.5 h-3.5"></i>{{t:view_in_catalog}}</a>
+                                        <a class="inline-flex items-center gap-1 text-xs text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200" :href="book.download"><i data-lucide="download" class="w-3.5 h-3.5"></i>{{t:download}}</a>
                                         <template x-if="book.unlink">
-                                            <button type="button" @click="unlink(book)" class="inline-flex items-center gap-1 text-xs text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"><i data-lucide="unlink" class="w-3.5 h-3.5"></i>{{t:Dissocier}}</button>
+                                            <button type="button" @click="unlink(book)" class="inline-flex items-center gap-1 text-xs text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"><i data-lucide="unlink" class="w-3.5 h-3.5"></i>{{t:unlink}}</button>
                                         </template>
                                     </div>
                                 </template>
@@ -138,8 +138,8 @@
         </template>
 
         <section x-show="clippings.length">
-            <h2 class="section-title"><i data-lucide="highlighter" class="w-4 h-4"></i>{{t:Derniers surlignages}} <span class="count" x-text="clippingsCount"></span>
-                <a href="/clippings" class="ml-auto text-xs font-normal text-teal-700 hover:underline dark:text-teal-300">{{t:Tous les surlignages}}</a></h2>
+            <h2 class="section-title"><i data-lucide="highlighter" class="w-4 h-4"></i>{{t:recent_highlights}} <span class="count" x-text="clippingsCount"></span>
+                <a href="/clippings" class="ml-auto text-xs font-normal text-teal-700 hover:underline dark:text-teal-300">{{t:all_highlights}}</a></h2>
             <div class="grid gap-3 md:grid-cols-2">
                 <template x-for="clip in clippings" :key="clip.key">
                     <!--#include clipping -->
@@ -147,19 +147,19 @@
             </div>
         </section>
 
-        <p x-show="empty" class="text-sm text-slate-500 dark:text-slate-400">{{t:Aucune progression synchronisée pour ce compte pour l'instant.}}</p>
+        <p x-show="empty" class="text-sm text-slate-500 dark:text-slate-400">{{t:no_reading_progress_has_been_synced_for_this_account_yet}}</p>
     </main>
 
     <dialog id="link-dialog" x-ref="linkDialog" class="link-dialog">
         <form class="flex flex-col gap-3" method="dialog" @submit.prevent="search()">
             <div class="flex items-center justify-between gap-2">
-                <h2 class="text-base font-medium">{{t:Associer à un livre du catalogue}}</h2>
-                <button type="button" @click="$refs.linkDialog.close()" class="text-slate-500 hover:text-slate-900 dark:hover:text-slate-200" title="{{t:Fermer}}"><i data-lucide="x" class="w-4 h-4"></i></button>
+                <h2 class="text-base font-medium">{{t:link_to_a_book_in_the_catalog}}</h2>
+                <button type="button" @click="$refs.linkDialog.close()" class="text-slate-500 hover:text-slate-900 dark:hover:text-slate-200" title="{{t:close}}"><i data-lucide="x" class="w-4 h-4"></i></button>
             </div>
             <p id="link-document" class="text-xs text-slate-500 dark:text-slate-400 break-all" x-text="link.label"></p>
             <div class="flex gap-2">
-                <input id="link-query" x-ref="linkQuery" x-model="link.query" type="search" placeholder="{{t:Titre, auteur…}}" class="flex-1 rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-3 py-1.5 text-sm" autocomplete="off"/>
-                <button type="submit" class="rounded-md bg-slate-700 hover:bg-slate-800 text-white px-3 py-1.5 text-sm">{{t:Chercher}}</button>
+                <input id="link-query" x-ref="linkQuery" x-model="link.query" type="search" placeholder="{{t:title_author}}" class="flex-1 rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-3 py-1.5 text-sm" autocomplete="off"/>
+                <button type="submit" class="rounded-md bg-slate-700 hover:bg-slate-800 text-white px-3 py-1.5 text-sm">{{t:search}}</button>
             </div>
             <p id="link-status" class="text-xs text-slate-500 dark:text-slate-400" x-text="link.status"></p>
             <ul id="link-results" class="flex flex-col gap-1 max-h-80 overflow-y-auto">

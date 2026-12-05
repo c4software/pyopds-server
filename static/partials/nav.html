@@ -4,24 +4,24 @@
      Placeholders of controllers/core/features.py (page_flags): the classes of the reader's sections (hidden in minimal
      mode) and data-mode / data-accounts, the enabled parts of the server read by PageKit.features(). -->
 <nav id="site-nav" data-mode="{{mode}}" data-accounts="{{accounts}}" class="flex items-center gap-2.5 sm:gap-3 flex-shrink-0" aria-label="Menu">
-    <a href="/opds" data-nav="catalog" class="nav-link flex items-center text-slate-600 hover:text-slate-900 aria-[current=page]:text-teal-600 dark:text-slate-400 dark:hover:text-slate-200 dark:aria-[current=page]:text-teal-400" title="{{t:Catalogue}}">
+    <a href="/opds" data-nav="catalog" class="nav-link flex items-center text-slate-600 hover:text-slate-900 aria-[current=page]:text-teal-600 dark:text-slate-400 dark:hover:text-slate-200 dark:aria-[current=page]:text-teal-400" title="{{t:catalog}}">
         <i data-lucide="home" class="w-4 h-4"></i>
     </a>
-    <a href="/reading" data-nav="reading" class="nav-link {{display}} items-center text-slate-600 hover:text-slate-900 aria-[current=page]:text-teal-600 dark:text-slate-400 dark:hover:text-slate-200 dark:aria-[current=page]:text-teal-400" title="{{t:Lecture et statistiques}}">
+    <a href="/reading" data-nav="reading" class="nav-link {{display}} items-center text-slate-600 hover:text-slate-900 aria-[current=page]:text-teal-600 dark:text-slate-400 dark:hover:text-slate-200 dark:aria-[current=page]:text-teal-400" title="{{t:reading_and_statistics}}">
         <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
     </a>
-    <a href="/clippings" data-nav="clippings" class="nav-link {{display}} items-center text-slate-600 hover:text-slate-900 aria-[current=page]:text-teal-600 dark:text-slate-400 dark:hover:text-slate-200 dark:aria-[current=page]:text-teal-400" title="{{t:Surlignages}}">
+    <a href="/clippings" data-nav="clippings" class="nav-link {{display}} items-center text-slate-600 hover:text-slate-900 aria-[current=page]:text-teal-600 dark:text-slate-400 dark:hover:text-slate-200 dark:aria-[current=page]:text-teal-400" title="{{t:highlights}}">
         <i data-lucide="highlighter" class="w-4 h-4"></i>
     </a>
     <!-- Account: sign-in link, or logout once signed in (the account name in its title) -->
-    <a id="nav-login" href="/login" class="hidden items-center gap-1 text-sm text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200" title="{{t:Se connecter}}">
+    <a id="nav-login" href="/login" class="hidden items-center gap-1 text-sm text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200" title="{{t:sign_in_action}}">
         <i data-lucide="log-in" class="w-4 h-4"></i>
-        <span class="hidden sm:inline">{{t:Se connecter}}</span>
+        <span class="hidden sm:inline">{{t:sign_in_action}}</span>
     </a>
-    <a id="nav-logout" href="/logout" class="hidden items-center text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200" title="{{t:Se déconnecter}}">
+    <a id="nav-logout" href="/logout" class="hidden items-center text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200" title="{{t:sign_out}}">
         <i data-lucide="log-out" class="w-4 h-4"></i>
     </a>
-    <button id="theme-toggle" type="button" class="flex items-center text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200" title="{{t:Changer de thème}}">
+    <button id="theme-toggle" type="button" class="flex items-center text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200" title="{{t:change_theme}}">
         <i class="w-4 h-4 dark:hidden" data-lucide="moon"></i>
         <i class="w-4 h-4 hidden dark:block" data-lucide="sun"></i>
     </button>

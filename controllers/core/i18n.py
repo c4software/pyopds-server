@@ -21,10 +21,21 @@ def language():
     return value if value in ("fr", "en") else "fr"
 
 
-def translate(message):
-    return _TRANSLATIONS.get(message, message) if language() == "en" else message
+def translate(key):
+    """Look up a stable message ID in the selected language."""
+    return _TRANSLATIONS[key][language()]
 
 
-def render(text):
-    """Replace translation markers in trusted static templates, never in user data."""
-    return _TOKEN.sub(lambda match: translate(match.group(1)), text)
+def render(text, *, javascript=False):
+    """Resolve message IDs in trusted templates, never in user data.
+
+    JavaScript markers occur inside string literals; escape the translated value
+    for either quote style. HTML and XSLT markers are rendered as markup text.
+    """
+    def replace(match):
+        value = translate(match.group(1))
+        if javascript:
+            value = (value.replace('\\', '\\\\').replace("'", "\\'")
+                     .replace('"', '\\"').replace('\n', '\\n').replace('\r', '\\r'))
+        return value
+    return _TOKEN.sub(replace, text)

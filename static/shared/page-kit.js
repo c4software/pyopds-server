@@ -4,14 +4,14 @@
 (function () {
     'use strict';
 
-    const dateFormat = new Intl.DateTimeFormat('{{t:fr-FR}}', { day: 'numeric', month: 'short', year: 'numeric' });
+    const dateFormat = new Intl.DateTimeFormat('{{t:format_locale}}', { day: 'numeric', month: 'short', year: 'numeric' });
 
     /** "12 oct. 2026" from unix seconds ('' when missing). */
     function formatDate(seconds) {
         return seconds ? dateFormat.format(new Date(seconds * 1000)) : '';
     }
 
-    const relativeFormat = new Intl.RelativeTimeFormat('{{t:fr}}', { numeric: 'auto' });
+    const relativeFormat = new Intl.RelativeTimeFormat('{{t:language_code}}', { numeric: 'auto' });
     const RELATIVE_UNITS = [['year', 31536000], ['month', 2592000], ['week', 604800], ['day', 86400], ['hour', 3600], ['minute', 60]];
 
     /** "il y a 3 jours" from unix seconds ('' when missing). */
@@ -21,7 +21,7 @@
         for (const [unit, size] of RELATIVE_UNITS) {
             if (Math.abs(diff) >= size) return relativeFormat.format(Math.round(diff / size), unit);
         }
-        return "{{t:à l'instant}}";
+        return "{{t:just_now}}";
     }
 
     /** Caption of a clipping (static/partials/clipping.html, catalog book sheet): book when given, chapter, page, date. */
@@ -65,7 +65,7 @@
         const isJson = (response.headers.get('Content-Type') || '').indexOf('application/json') === 0;
         if (!response.ok || !isJson) {
             const data = isJson ? await response.json().catch(function () { return null; }) : null;
-            const error = new Error((data && data.message) || '{{t:Erreur }}' + response.status);
+            const error = new Error((data && data.message) || '{{t:error}}' + response.status);
             error.status = response.status;
             error.data = data;
             throw error;

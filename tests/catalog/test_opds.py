@@ -192,7 +192,7 @@ class TestOPDSCatalog(unittest.TestCase):
             localized = name.endswith('.js') and b'{{t:' in data
             if localized:
                 from controllers.core.i18n import render
-                data = render(data.decode('utf-8')).encode('utf-8')
+                data = render(data.decode('utf-8'), javascript=True).encode('utf-8')
             # Versioned: immutable, gzip-compressed when accepted
             status, headers, body = self._get(f'/static/catalog/{name}?v=1', headers={'Accept-Encoding': 'gzip'})
             self.assertEqual((status, headers.get('Content-Type')), (200, content_type), name)
@@ -241,10 +241,10 @@ class TestOPDSCatalog(unittest.TestCase):
         from controllers.core.i18n import language, render
         with mock.patch.dict(os.environ, {'PYOPDS_LANGUAGE': 'en-GB'}):
             self.assertEqual(language(), 'en')
-            self.assertEqual(render('{{t:Se connecter}}'), 'Sign in')
+            self.assertEqual(render('{{t:sign_in_action}}'), 'Sign in')
         with mock.patch.dict(os.environ, {'PYOPDS_LANGUAGE': 'unsupported'}):
             self.assertEqual(language(), 'fr')
-            self.assertEqual(render('{{t:Se connecter}}'), 'Se connecter')
+            self.assertEqual(render('{{t:sign_in_action}}'), 'Se connecter')
 
     def test_static_subfolder_refuses_traversal(self):
         for path in ('/static/catalog/../server.py', '/static/catalog/..%2Fserver.py', '/static/catalog/%2e%2e/x.js',

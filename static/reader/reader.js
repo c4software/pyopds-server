@@ -23,7 +23,7 @@
     const TAP_MS = 600;
     const CLICK_AFTER_TAP_MS = 800;
 
-    const percentFormat = new Intl.NumberFormat('{{t:fr-FR}}', { style: 'percent', maximumFractionDigits: 0 });
+    const percentFormat = new Intl.NumberFormat('{{t:format_locale}}', { style: 'percent', maximumFractionDigits: 0 });
     /**
      * Taps on a touch screen, seen from touchstart / touchend: foliate's paginator cancels every touchmove
      * (page swipes), so a real finger, which always moves a little, never gets a click.
@@ -102,7 +102,7 @@
                 async init() {
                     window.PageKit.icons(this);
                     if (!this.path) {
-                        this.fail('{{t:Aucun livre indiqué.}}');
+                        this.fail('{{t:no_book_specified}}');
                         return;
                     }
                     const links = window.PageKit.libraryLinks(this.path, '');
@@ -111,7 +111,7 @@
                     try {
                         reader = await PyReader.book.open(this.path, this.$refs.book);
                     } catch (e) {
-                        this.fail(e && e.status === 404 ? '{{t:Ce livre n’est plus dans la bibliothèque.}}' : '{{t:Impossible d’ouvrir ce livre.}}');
+                        this.fail(e && e.status === 404 ? '{{t:this_book_is_no_longer_in_the_library}}' : '{{t:unable_to_open_this_book}}');
                         return;
                     }
                     const info = reader.info;
@@ -126,7 +126,7 @@
                     awake = PyReader.wake.keep();
                     if (this.signedIn && info.document) {
                         highlights = PyReader.highlights.create(reader, info.document, () => this.refreshClips());
-                        highlights.load().catch(() => this.showNotice('{{t:Surlignages indisponibles pour le moment.}}'));
+                        highlights.load().catch(() => this.showNotice('{{t:highlights_are_currently_unavailable}}'));
                     }
                     // Audiobook: offered only when the server has a speech server (audiobook.js)
                     if (this.signedIn) {
@@ -212,8 +212,8 @@
                         const found = await sync.remoteTarget(reader, newest).catch(() => null);
                         target = found ? (found.cfi || found.index) : { fraction: newest.percentage };
                         if (newest.device_id !== sync.thisDevice().id) {
-                            this.showNotice('{{t:Reprise à }}' + percentFormat.format(newest.percentage) + '{{t:, position de }}' + (newest.device || '{{t:un autre appareil}}')
-                                + ' (' + window.PageKit.relativeTime(newest.timestamp) + ').', local ? { label: '{{t:Revenir}}', cfi: local.cfi } : null);
+                            this.showNotice('{{t:resuming_at}}' + percentFormat.format(newest.percentage) + '{{t:position_from}}' + (newest.device || '{{t:another_device_lowercase}}')
+                                + ' (' + window.PageKit.relativeTime(newest.timestamp) + ').', local ? { label: '{{t:go_back}}', cfi: local.cfi } : null);
                         }
                         lastPushAt = newest.timestamp;
                     }
@@ -318,8 +318,8 @@
                     if (current && Math.abs(newest.percentage - (current.fraction || 0)) < 0.002) return;
                     lastPushAt = newest.timestamp;
                     const found = await PyReader.sync.remoteTarget(reader, newest).catch(() => null);
-                    this.showNotice((newest.device || '{{t:Un autre appareil}}') + '{{t: est plus loin : }}' + percentFormat.format(newest.percentage)
-                        + ' (' + window.PageKit.relativeTime(newest.timestamp) + ').', { label: '{{t:Y aller}}', cfi: found ? (found.cfi || found.index) : { fraction: newest.percentage } });
+                    this.showNotice((newest.device || '{{t:another_device}}') + '{{t:is_further_ahead}}' + percentFormat.format(newest.percentage)
+                        + ' (' + window.PageKit.relativeTime(newest.timestamp) + ').', { label: '{{t:go_there}}', cfi: found ? (found.cfi || found.index) : { fraction: newest.percentage } });
                 },
 
                 // ------------------------------------------------------------ navigation
@@ -572,7 +572,7 @@
                         const clip = await highlights.add(chosen.index, chosen.range, current, color);
                         if (clip && withNote) this.edit(clip.id);
                     } catch (e) {
-                        this.showNotice('{{t:Le surlignage n’a pas pu être enregistré : }}' + e.message);
+                        this.showNotice('{{t:could_not_save_highlight}}' + e.message);
                     }
                 },
 
@@ -592,13 +592,13 @@
                         this.editor = null;
                     } catch (e) {
                         editor.saving = false;
-                        this.showNotice('{{t:Modification non enregistrée : }}' + e.message);
+                        this.showNotice('{{t:change_not_saved}}' + e.message);
                     }
                 },
 
                 async deleteClip() {
                     const editor = this.editor;
-                    if (!window.confirm('{{t:Supprimer ce surlignage ?}}')) return;
+                    if (!window.confirm('{{t:delete_this_highlight}}')) return;
                     try {
                         await highlights.remove(editor.id);
                         this.editor = null;
@@ -611,7 +611,7 @@
                     jumping = true;
                     const found = await highlights.show(id);
                     jumping = false;
-                    if (!found) this.showNotice('{{t:Passage introuvable dans cette édition du livre.}}');
+                    if (!found) this.showNotice('{{t:passage_not_found_in_this_edition}}');
                     else if (window.innerWidth < 1024) this.panel = null;
                 },
 

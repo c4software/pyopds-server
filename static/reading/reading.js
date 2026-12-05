@@ -11,9 +11,9 @@
     // Literal class names (custom classes of reading.css)
     const HEAT_CLASSES = ['heat-cell heat-0', 'heat-cell heat-1', 'heat-cell heat-2', 'heat-cell heat-3', 'heat-cell heat-4'];
     const BOOK_SECTIONS = [
-        { id: 'reading', icon: 'book-open', title: '{{t:En cours}}', grid: 'grid gap-3 md:grid-cols-2' },
-        { id: 'finished', icon: 'check-circle-2', title: '{{t:Terminés}}', grid: 'grid gap-3 sm:grid-cols-2 lg:grid-cols-3' },
-        { id: 'dnf', icon: 'circle-slash', title: '{{t:Abandonnés}}', grid: 'grid gap-3 sm:grid-cols-2 lg:grid-cols-3' },
+        { id: 'reading', icon: 'book-open', title: '{{t:in_progress}}', grid: 'grid gap-3 md:grid-cols-2' },
+        { id: 'finished', icon: 'check-circle-2', title: '{{t:finished}}', grid: 'grid gap-3 sm:grid-cols-2 lg:grid-cols-3' },
+        { id: 'dnf', icon: 'circle-slash', title: '{{t:abandoned}}', grid: 'grid gap-3 sm:grid-cols-2 lg:grid-cols-3' },
     ];
 
     // ----------------------------------------------------------------- helpers
@@ -35,8 +35,8 @@
         return today;
     }
 
-    const dayFormat = new Intl.DateTimeFormat('{{t:fr-FR}}', { weekday: 'short', day: 'numeric', month: 'short' });
-    const monthFormat = new Intl.DateTimeFormat('{{t:fr-FR}}', { month: 'short' });
+    const dayFormat = new Intl.DateTimeFormat('{{t:format_locale}}', { weekday: 'short', day: 'numeric', month: 'short' });
+    const monthFormat = new Intl.DateTimeFormat('{{t:format_locale}}', { month: 'short' });
     function formatDuration(seconds) {
         const minutes = Math.round(seconds / 60);
         if (minutes < 60) return minutes + ' min';
@@ -64,7 +64,7 @@
     // Catalog search through the OPDS feed: each acquisition link gives the EPUB path in the library
     async function searchLibrary(query) {
         const response = await fetch('/opds/search?q=' + encodeURIComponent(query), { cache: 'no-store' });
-        if (!response.ok) throw new Error('{{t:Erreur }}' + response.status);
+        if (!response.ok) throw new Error('{{t:error}}' + response.status);
         const xml = new DOMParser().parseFromString(await response.text(), 'application/xml');
         const ATOM = 'http://www.w3.org/2005/Atom';
         const text = function (parent, name) { const el = parent && parent.getElementsByTagNameNS(ATOM, name)[0]; return el ? el.textContent.trim() : ''; };
@@ -125,22 +125,22 @@
         const streak = streaks(days);
         const pages = Math.max(summary ? summary.pages : 0, activity.pages_total || 0);
         return [
-            { icon: 'clock', label: '{{t:Temps de lecture}}', value: seconds ? formatDuration(seconds) : '—' },
-            { icon: 'file-text', label: '{{t:Pages lues}}', value: pages ? pages.toLocaleString('{{t:fr-FR}}') : '—' },
-            { icon: 'book-open', label: '{{t:En cours}}', value: String(reading.length) },
-            { icon: 'check-circle-2', label: '{{t:Terminés}}', value: String(finished.length) },
-            { icon: 'calendar-check', label: '{{t:Jours de lecture}}', value: String(streak.total) },
-            { icon: 'flame', label: '{{t:Série (record)}}', value: Math.max(streak.current, summary ? summary.current_streak : 0) + ' j (' + Math.max(streak.longest, summary ? summary.streak : 0) + ')' },
+            { icon: 'clock', label: '{{t:reading_time}}', value: seconds ? formatDuration(seconds) : '—' },
+            { icon: 'file-text', label: '{{t:pages_read}}', value: pages ? pages.toLocaleString('{{t:format_locale}}') : '—' },
+            { icon: 'book-open', label: '{{t:in_progress}}', value: String(reading.length) },
+            { icon: 'check-circle-2', label: '{{t:finished}}', value: String(finished.length) },
+            { icon: 'calendar-check', label: '{{t:reading_days}}', value: String(streak.total) },
+            { icon: 'flame', label: '{{t:streak_record}}', value: Math.max(streak.current, summary ? summary.current_streak : 0) + ' j (' + Math.max(streak.longest, summary ? summary.streak : 0) + ')' },
         ];
     }
 
     function dayTip(key, day) {
         const parts = [dayFormat.format(parseDay(key))];
-        if (!day || !day.read && !day.pages && !day.minutes) return parts[0] + '{{t: : pas de lecture}}';
+        if (!day || !day.read && !day.pages && !day.minutes) return parts[0] + '{{t:no_reading}}';
         if (day.minutes) parts.push(day.minutes + ' min');
         if (day.pages) parts.push(day.pages + ' p.');
-        if (day.books) parts.push(day.books + (day.books > 1 ? '{{t: livres}}' : '{{t: livre}}'));
-        if (parts.length === 1) parts.push('{{t:lecture}}');
+        if (day.books) parts.push(day.books + (day.books > 1 ? '{{t:books}}' : '{{t:book}}'));
+        if (parts.length === 1) parts.push('{{t:reading_activity_label}}');
         return parts[0] + ' : ' + parts.slice(1).join(', ');
     }
 
@@ -185,7 +185,7 @@
         const metric = function (s) { return s.day ? (useMinutes ? s.day.minutes : s.day.pages) : 0; };
         const max = Math.max(1, ...series.map(metric));
         return {
-            title: (useMinutes ? '{{t:Minutes de lecture}}' : '{{t:Pages lues}}') + '{{t: — 30 derniers jours}}',
+            title: (useMinutes ? '{{t:minutes_read}}' : '{{t:pages_read}}') + '{{t:last_30_days}}',
             bars: series.map(function (s) { return { key: s.key, height: metric(s) / max * 100, tip: dayTip(s.key, s.day) }; }),
             start: dayFormat.format(parseDay(series[0].key)),
             max: 'max ' + Math.round(max) + (useMinutes ? ' min' : ' p.'),
@@ -216,8 +216,8 @@
             if (device) device.stats = true;
         });
         return Object.values(list).sort(function (a, b) { return b.last - a.last; }).map(function (d) {
-            const books = d.books.size ? d.books.size + (d.books.size > 1 ? '{{t: livres}}' : '{{t: livre}}') : '';
-            return { key: d.key, name: d.name, stats: d.stats, detail: '{{t:Dernière synchro }}' + relativeTime(d.last) + (books ? ' · ' + books : '') };
+            const books = d.books.size ? d.books.size + (d.books.size > 1 ? '{{t:books}}' : '{{t:book}}') : '';
+            return { key: d.key, name: d.name, stats: d.stats, detail: '{{t:last_sync}}' + relativeTime(d.last) + (books ? ' · ' + books : '') };
         });
     }
 
@@ -249,9 +249,9 @@
         view.reading = true;
         view.progress = (item.percentage || 0) * 100;
         view.percent = percent(item.percentage);
-        view.meta = (item.device || item.device_id || '{{t:Appareil inconnu}}') + ' · ' + relativeTime(item.timestamp) + pages;
+        view.meta = (item.device || item.device_id || '{{t:unknown_device}}') + ' · ' + relativeTime(item.timestamp) + pages;
         view.paused = item.status === 'paused';
-        view.started = stats && stats.started_at ? '{{t:Commencé le }}' + formatDate(stats.started_at) : '';
+        view.started = stats && stats.started_at ? '{{t:started_on}}' + formatDate(stats.started_at) : '';
         // Per-device rows when the book is read on several devices
         view.devices = (deviceRows && deviceRows.length > 1 ? deviceRows : []).map(function (d, i) {
             return { key: (d.device_id || d.device || '') + i, label: (d.device || d.device_id) + ' · ' + relativeTime(d.timestamp), percent: percent(d.percentage), progress: (d.percentage || 0) * 100 };
@@ -263,9 +263,9 @@
         const view = bookView(item);
         if (item.status === 'finished') {
             const at = (stats && stats.finished_at) || item.status_at || item.timestamp;
-            view.detail = '{{t:Terminé le }}' + formatDate(at) + (stats && stats.days_to_finish ? ' · ' + stats.days_to_finish + ' j' : '');
+            view.detail = '{{t:finished_on}}' + formatDate(at) + (stats && stats.days_to_finish ? ' · ' + stats.days_to_finish + ' j' : '');
         } else {
-            view.detail = '{{t:Arrêté à }}' + percent(item.percentage) + ' · ' + formatDate(item.status_at || item.timestamp);
+            view.detail = '{{t:stopped_at}}' + percent(item.percentage) + ' · ' + formatDate(item.status_at || item.timestamp);
         }
         return view;
     }
@@ -297,7 +297,7 @@
                 kpis: [],
                 showActivity: false,
                 heatmap: { months: [], cells: [] },
-                daily: { title: '{{t:30 derniers jours}}', bars: [], start: '', max: '' },
+                daily: { title: '{{t:last_30_days_heading}}', bars: [], start: '', max: '' },
                 tod: [],
                 dow: [],
                 devices: [],
@@ -334,7 +334,7 @@
                         return;
                     }
                     if (results[0].status === 'rejected') {
-                        this.error = '{{t:Impossible de charger la progression : }}' + results[0].reason.message;
+                        this.error = '{{t:unable_to_load_progress}}' + results[0].reason.message;
                         return;
                     }
                     const value = function (i, fallback) { return results[i].status === 'fulfilled' && results[i].value ? results[i].value : fallback; };
@@ -373,8 +373,8 @@
                     // hour order (0-6 h, 6-12 h, 12-18 h, 18-24 h) and weekdays from Sunday (tm_wday)
                     const tod = (summary && summary.tod) || [];
                     const dow = (summary && summary.dow) || [];
-                    this.tod = tod.some(Boolean) ? hbars(['{{t:Nuit}}', '{{t:Matin}}', '{{t:Après-midi}}', '{{t:Soir}}'], tod) : [];
-                    this.dow = dow.some(Boolean) ? hbars(['{{t:Lun}}', '{{t:Mar}}', '{{t:Mer}}', '{{t:Jeu}}', '{{t:Ven}}', '{{t:Sam}}', '{{t:Dim}}'], [1, 2, 3, 4, 5, 6, 0].map(function (i) { return dow[i] || 0; })) : [];
+                    this.tod = tod.some(Boolean) ? hbars(['{{t:night}}', '{{t:morning}}', '{{t:afternoon}}', '{{t:evening}}'], tod) : [];
+                    this.dow = dow.some(Boolean) ? hbars(['{{t:mon}}', '{{t:tue}}', '{{t:wed}}', '{{t:thu}}', '{{t:fri}}', '{{t:sat}}', '{{t:sun}}'], [1, 2, 3, 4, 5, 6, 0].map(function (i) { return dow[i] || 0; })) : [];
                     this.devices = devices(items, summary, devicesByDocument);
                     this.showActivity = items.length > 0 || Boolean(summary && summary.seconds);
 
@@ -426,14 +426,14 @@
                 async search() {
                     const query = this.link.query.trim();
                     if (!query) return;
-                    this.link.status = '{{t:Recherche…}}';
+                    this.link.status = '{{t:searching}}';
                     this.link.results = [];
                     try {
                         const books = await searchLibrary(query);
-                        this.link.status = books.length ? books.length + '{{t: résultat(s)}}' : '{{t:Aucun livre trouvé.}}';
+                        this.link.status = books.length ? books.length + '{{t:results}}' : '{{t:no_books_found}}';
                         this.link.results = books;
                     } catch (error) {
-                        this.link.status = '{{t:Recherche impossible : }}' + error.message;
+                        this.link.status = '{{t:search_failed}}' + error.message;
                     }
                 },
 

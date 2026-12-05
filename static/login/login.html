@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="{{t:fr}}">
+<html lang="{{t:language_code}}">
 <head>
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <title>{{t:Connexion}}</title>
+    <title>{{t:sign_in_page_title}}</title>
     <!--#include page-head -->
     <link rel="stylesheet" href="/static/reading/reading.css"/>
     <script src="/static/login/login.js" defer></script>
@@ -14,9 +14,9 @@
     <div class="bg-white/80 backdrop-blur-sm sticky top-0 z-10 shadow-sm px-4 py-2.5 flex items-center gap-3 dark:bg-slate-800/80 dark:shadow-slate-700">
         <a id="back-link" href="/opds" :href="next" class="flex items-center text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200 gap-1.5 flex-shrink-0" style="text-decoration: none;">
             <i data-lucide="arrow-left" class="w-4 h-4"></i>
-            <span class="text-sm">{{t:Catalogue}}</span>
+            <span class="text-sm">{{t:catalog}}</span>
         </a>
-        <h1 class="text-lg font-light text-slate-800 truncate dark:text-slate-200">{{t:Mon compte}}</h1>
+        <h1 class="text-lg font-light text-slate-800 truncate dark:text-slate-200">{{t:my_account}}</h1>
         <div class="flex-grow"></div>
         <!--#include nav -->
     </div>
@@ -26,27 +26,27 @@
         <form id="login-form" method="post" action="/login" @submit.prevent="submit()" class="max-w-sm mx-auto mt-6 sm:mt-12 bg-white dark:bg-slate-800 rounded-lg shadow-sm border border-slate-200 dark:border-slate-700 p-5 space-y-4">
             <div class="flex items-center gap-2 text-slate-700 dark:text-slate-200">
                 <i data-lucide="book-open" class="w-5 h-5"></i>
-                <h2 id="form-title" class="text-base font-medium" x-text="text.title">{{t:Se connecter}}</h2>
+                <h2 id="form-title" class="text-base font-medium" x-text="text.title">{{t:sign_in_action}}</h2>
             </div>
-            <p id="form-intro" class="text-sm text-slate-500 dark:text-slate-400" x-text="text.intro">{{t:Retrouvez vos suggestions de lecture et vos statistiques. Le même compte synchronise votre progression sur KoReader et CrossPoint.}}</p>
+            <p id="form-intro" class="text-sm text-slate-500 dark:text-slate-400" x-text="text.intro">{{t:see_reading_suggestions_and_statistics_the_same_account_syncs_yo}}</p>
             <input id="login-next" type="hidden" name="next" value="/opds" :value="next"/>
             <label class="block">
-                <span class="text-sm text-slate-600 dark:text-slate-300">{{t:Utilisateur}}</span>
+                <span class="text-sm text-slate-600 dark:text-slate-300">{{t:username}}</span>
                 <input id="login-user" x-ref="user" name="username" autocomplete="username" autocapitalize="none" required autofocus class="mt-1 w-full h-9 px-3 text-sm rounded-md border border-slate-300 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400 dark:bg-slate-700 dark:border-slate-600 dark:text-slate-100"/>
             </label>
             <label class="block">
-                <span class="text-sm text-slate-600 dark:text-slate-300">{{t:Mot de passe}}</span>
+                <span class="text-sm text-slate-600 dark:text-slate-300">{{t:password}}</span>
                 <input id="login-password" x-ref="password" name="password" type="password" autocomplete="current-password" :autocomplete="signUp ? 'new-password' : 'current-password'" required class="mt-1 w-full h-9 px-3 text-sm rounded-md border border-slate-300 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400 dark:bg-slate-700 dark:border-slate-600 dark:text-slate-100"/>
             </label>
             <label id="confirm-field" x-show="signUp" x-cloak class="block">
-                <span class="text-sm text-slate-600 dark:text-slate-300">{{t:Confirmer le mot de passe}}</span>
+                <span class="text-sm text-slate-600 dark:text-slate-300">{{t:confirm_password}}</span>
                 <input id="login-confirm" x-ref="confirm" type="password" autocomplete="new-password" :required="signUp" class="mt-1 w-full h-9 px-3 text-sm rounded-md border border-slate-300 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400 dark:bg-slate-700 dark:border-slate-600 dark:text-slate-100"/>
             </label>
             <p id="login-error" x-show="error" x-cloak x-text="error" class="text-sm text-red-600 dark:text-red-400"></p>
-            <button id="login-submit" type="submit" :disabled="busy" x-text="text.submit" class="w-full h-9 bg-slate-700 text-white text-sm rounded-md hover:bg-slate-600 dark:bg-slate-600 dark:hover:bg-slate-500">{{t:Se connecter}}</button>
+            <button id="login-submit" type="submit" :disabled="busy" x-text="text.submit" class="w-full h-9 bg-slate-700 text-white text-sm rounded-md hover:bg-slate-600 dark:bg-slate-600 dark:hover:bg-slate-500">{{t:sign_in_action}}</button>
             <p id="mode-switch" x-show="registrationOpen" x-cloak class="text-sm text-center text-slate-500 dark:text-slate-400">
-                <span id="mode-question" x-text="text.question">{{t:Pas encore de compte ?}}</span>
-                <button id="mode-toggle" type="button" @click="toggleMode()" x-text="text.toggle" class="font-medium text-slate-700 underline underline-offset-2 hover:text-slate-900 dark:text-slate-200 dark:hover:text-white">{{t:Créer un compte}}</button>
+                <span id="mode-question" x-text="text.question">{{t:no_account_yet}}</span>
+                <button id="mode-toggle" type="button" @click="toggleMode()" x-text="text.toggle" class="font-medium text-slate-700 underline underline-offset-2 hover:text-slate-900 dark:text-slate-200 dark:hover:text-white">{{t:create_an_account}}</button>
             </p>
         </form>
     </section>
