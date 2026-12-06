@@ -1,10 +1,15 @@
 name: Docker image
 
-# Build and publish the image to GitHub Container Registry when a tag is pushed (e.g. 2.1.0)
+# Build and publish the image to GitHub Container Registry when a tag is pushed (e.g. 2.1.0).
+# Manually or on the 1st of the month, the newest tag is rebuilt without cache so the image picks
+# up the security fixes of its base image and of Debian (apt-get upgrade in the Dockerfile).
 on:
   push:
     tags:
       - '*'
+  workflow_dispatch:
+  schedule:
+    - cron: '23 4 1 * *'
 
 permissions:
   contents: read
@@ -15,6 +20,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # Rebuild (manual or monthly): the newest release, not the head of the branch
+      - if: github.ref_type != 'tag'
+        run: git checkout "$(git describe --tags --abbrev=0)"
 
       - uses: docker/setup-qemu-action@v3
 
@@ -41,5 +52,6 @@ jobs:
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          # No layer cache: a cached `apt-get upgrade` layer would keep outdated packages
+          no-cache: true
+          pull: true
