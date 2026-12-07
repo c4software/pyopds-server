@@ -15,12 +15,13 @@ from urllib.parse import parse_qs, urlencode, urlparse
 from controllers.catalog.opds import (
     ACQUISITION_FEED, START_LINK, OPDSController, ReadFilter, format_series_index, navigation_tile, prepend_summary,
 )
+from controllers.core.i18n import translate
 from controllers.reading.state import ReadingState, ReadingStateService
 
 FACET_REL = 'http://opds-spec.org/facet'
 HIDE_READ_PREFERENCE = 'hide_read'
-READ_FACET_GROUP = 'Livres lus'
-PAUSED_LABEL = 'En pause'
+READ_FACET_GROUP = 'read_books'
+PAUSED_LABEL = 'paused_status'
 
 
 def _user(request_handler) -> str | None:
@@ -57,12 +58,12 @@ def read_filter(request_handler) -> ReadFilter:
 
     def facet(value: str, title: str, active: bool) -> tuple:
         href = f"{parsed.path}?{urlencode([*kept, ('read', value), ('page', '1')])}"
-        attrs = {'opds:facetGroup': READ_FACET_GROUP}
+        attrs = {'opds:facetGroup': translate(READ_FACET_GROUP)}
         if active:
             attrs['opds:activeFacet'] = 'true'
         return FACET_REL, href, ACQUISITION_FEED, title, attrs
 
-    links = [facet('show', 'Tous les livres', not hide), facet('hide', 'Masquer les livres lus', hide)]
+    links = [facet('show', translate('all_books'), not hide), facet('hide', translate('hide_read_books'), hide)]
     return ReadFilter(_state(user).read_paths if hide else frozenset(), links)
 
 
@@ -123,23 +124,24 @@ class ReaderFeedsController(OPDSController):
         books = self._in_library(_state(self.request.opds_user).in_progress)
         entries = self._create_book_entries(self._book_list(books))
         for entry, book in zip(entries, books):
-            progress = f"Lu à {round(book['percentage'] * 100)} %" if book.get('percentage') else None
+            progress = translate('read_percent').format(percent=round(book['percentage'] * 100)) if book.get('percentage') else None
             if book['signal'] == 'paused':
-                entry['badge'] = PAUSED_LABEL
-                progress = ' · '.join(filter(None, (PAUSED_LABEL, progress)))
+                entry['badge'] = translate(PAUSED_LABEL)
+                progress = ' · '.join(filter(None, (translate(PAUSED_LABEL), progress)))
             prepend_summary(entry, progress)
-        subtitle = None if entries else 'Aucun livre de la bibliothèque en cours de lecture.'
-        self._send_feed('En cours', 'urn:reading', '/opds/reading', entries, subtitle)
+        subtitle = None if entries else translate('no_library_books_in_progress')
+        self._send_feed(translate('in_progress'), 'urn:reading', '/opds/reading', entries, subtitle)
 
     def show_series_next(self) -> None:
         """GET /opds/series-next: next library volume of each series the signed-in reader read or started."""
         items = self._in_library(series_continuations(_state(self.request.opds_user)))
         entries = self._create_book_entries(self._book_list(items))
         for entry, item in zip(entries, items):
-            prepend_summary(entry, f"Tome {format_series_index(item['position'])} de {item['series']} · "
-                                   f"vous en êtes au tome {format_series_index(item['reached'])}")
-        subtitle = None if entries else 'Aucune suite à lire dans la bibliothèque pour vos séries.'
-        self._send_feed('Suite de vos séries', 'urn:series-next', '/opds/series-next', entries, subtitle)
+            prepend_summary(entry, translate('volume_position_of_series_you_reached_volume_reached').format(
+                position=format_series_index(item['position']), series=item['series'],
+                reached=format_series_index(item['reached'])))
+        subtitle = None if entries else translate('no_next_books_in_your_series_are_available_in_the_library')
+        self._send_feed(translate('continue_your_series'), 'urn:series-next', '/opds/series-next', entries, subtitle)
 
 
 def root_entries(request_handler) -> list[dict]:
@@ -164,8 +166,8 @@ def root_entries(request_handler) -> list[dict]:
             # The tiles are a bonus: never break the root catalog because of them
             reading, series = [], []
     return [
-        navigation_tile('En cours', 'urn:reading', '/opds/reading', ACQUISITION_FEED, reading),
-        navigation_tile('Suite de vos séries', 'urn:series-next', '/opds/series-next', ACQUISITION_FEED, series),
+        navigation_tile(translate('in_progress'), 'urn:reading', '/opds/reading', ACQUISITION_FEED, reading),
+        navigation_tile(translate('continue_your_series'), 'urn:series-next', '/opds/series-next', ACQUISITION_FEED, series),
     ]
 
 

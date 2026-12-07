@@ -71,6 +71,7 @@ The following environment variables can be set:
 - **LIBRARY_DIR**: Path to the directory containing EPUB files (default: `books`; `/books` in the Docker image).
 - **PORT**: Listening port (default: `8080`).
 - **PAGE_SIZE**: Number of books per page in the OPDS feeds (default: `25`).
+- **PYOPDS_LANGUAGE**: Server-wide interface language: `fr` (default, preserving existing behavior) or `en` for English. Locale variants such as `en-US` also select English; unsupported values fall back to French. Restart the server after changing it. Book titles, descriptions and other EPUB metadata are not translated.
 - **KOREADER_SYNC_DB_PATH**: Path to the SQLite database file used by the KoReader sync helper (default: `koreader_sync.db`).
 - **REGISTRATION_DISABLED**: Set to `true` to refuse new accounts, from the readers as well as from the web sign-in page (default: registration open).
 - **OPDS_AUTH**: Set to `true` to make the whole catalog and web UI private (default: public catalog, optional sign-in). See [Accounts and sign-in](#accounts-and-sign-in).

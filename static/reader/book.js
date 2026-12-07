@@ -15,7 +15,7 @@
         const fetchEntry = async function (name) {
             if (!Object.prototype.hasOwnProperty.call(info.entries, name)) return null;
             const response = await fetch(base + encodeURIComponent(name), { credentials: 'same-origin' });
-            if (!response.ok) throw new Error('Erreur ' + response.status + ' : ' + name);
+            if (!response.ok) throw new Error('{{t:error}}' + response.status + ' : ' + name);
             return response;
         };
         return {

@@ -14,6 +14,7 @@ from dataclasses import dataclass, field
 from urllib.parse import parse_qs, quote, unquote, urlparse
 
 from controllers.core.background import shared_instance
+from controllers.core.i18n import language, translate
 from controllers.library.genres import genre_key, get_genre_config, normalize_genres
 from controllers.core.http_io import not_modified_since, redirect, send_body
 from controllers.library.metadata_rules import author_key, normalize_author_name, normalize_series_name
@@ -344,6 +345,7 @@ class OPDSFeedGenerator:
                 'xmlns:opds': 'http://opds-spec.org/2010/catalog',
                 'xmlns:dc': DC_TERMS_NS,
                 'xmlns:pyopds': PYOPDS_NS,
+                'xml:lang': language(),
             },
         )
 
@@ -758,7 +760,7 @@ class OPDSController:
         ]
 
         entries = self._get_root_entries()
-        xml = self.feed_generator.generate_feed('My Library', 'urn:library-root', links, entries)
+        xml = self.feed_generator.generate_feed(translate('catalog_my_library'), 'urn:library-root', links, entries)
 
         self._send_xml_response(xml, 'navigation')
 
@@ -767,11 +769,11 @@ class OPDSController:
         recent_paths = [book['path'] for book in self.book_scanner.recent_books(25)]
         entries = [
             *self._personal_root_entries(),
-            navigation_tile('All Books', 'urn:all-books', '/opds/books?page=1', ACQUISITION_FEED, all_paths),
-            navigation_tile('Recent Books', 'urn:recent-books', '/opds/recent', ACQUISITION_FEED, recent_paths),
-            navigation_tile('By Year', 'urn:by-year', '/opds/by-year', NAVIGATION_FEED, all_paths),
-            navigation_tile('By Author', 'urn:by-author', '/opds/by-author', NAVIGATION_FEED, all_paths),
-            navigation_tile('By Genre', 'urn:by-genre', '/opds/by-genre', NAVIGATION_FEED, all_paths),
+            navigation_tile(translate('catalog_all_books'), 'urn:all-books', '/opds/books?page=1', ACQUISITION_FEED, all_paths),
+            navigation_tile(translate('catalog_recent_books'), 'urn:recent-books', '/opds/recent', ACQUISITION_FEED, recent_paths),
+            navigation_tile(translate('catalog_by_year'), 'urn:by-year', '/opds/by-year', NAVIGATION_FEED, all_paths),
+            navigation_tile(translate('catalog_by_author'), 'urn:by-author', '/opds/by-author', NAVIGATION_FEED, all_paths),
+            navigation_tile(translate('catalog_by_genre'), 'urn:by-genre', '/opds/by-genre', NAVIGATION_FEED, all_paths),
         ]
         for folder in sorted(os.listdir(LIBRARY_DIR)):
             if os.path.isdir(os.path.join(LIBRARY_DIR, folder)):
@@ -795,7 +797,7 @@ class OPDSController:
         entries = self._create_book_entries(paginated_books)
 
         total_pages = self._get_total_pages(total_count, size)
-        title = f'All Books (Page {page} of {total_pages})'
+        title = translate('catalog_all_books_page').format(page=page, total=total_pages)
         xml = self.feed_generator.generate_feed(title, 'urn:all-books', links, entries)
 
         self._send_xml_response(xml, 'acquisition')
@@ -814,7 +816,7 @@ class OPDSController:
         links.extend(read.links)
         file_list = self.book_scanner.recent_books(25, read.exclude)
         entries = self._create_book_entries(file_list)
-        xml = self.feed_generator.generate_feed('Recent Books', 'urn:recent-books', links, entries)
+        xml = self.feed_generator.generate_feed(translate('catalog_recent_books'), 'urn:recent-books', links, entries)
 
         self._send_xml_response(xml, 'acquisition')
 
@@ -857,9 +859,9 @@ class OPDSController:
             })
         entries = self._create_book_entries(file_list)
 
-        title = f'Série : {display_name}'
+        title = translate('series_name').format(name=display_name)
         if total_pages > 1:
-            title = f'{title} (Page {page} of {total_pages})'
+            title = translate('catalog_page_suffix').format(title=title, page=page, total=total_pages)
         feed_id = f'urn:series:{hashlib.md5(name.casefold().encode()).hexdigest()}'
         xml = self.feed_generator.generate_feed(title, feed_id, links, entries)
         self._send_xml_response(xml, 'acquisition')
@@ -898,7 +900,7 @@ class OPDSController:
                 paths = []
         elif wants_html(self.request):
             return None
-        return navigation_tile('À lire ensuite', 'urn:recommendations', '/opds/recommendations', ACQUISITION_FEED, paths)
+        return navigation_tile(translate('read_next'), 'urn:recommendations', '/opds/recommendations', ACQUISITION_FEED, paths)
 
     def _handle_recommendations(self):
         try:
@@ -923,7 +925,7 @@ class OPDSController:
             # Why the book is suggested first (one line), then its description
             prepend_summary(entry, ' · '.join(book['reasons']))
         xml = self.feed_generator.generate_feed(
-            'À lire ensuite', 'urn:recommendations', links, entries, subtitle=result.message
+            translate('read_next'), 'urn:recommendations', links, entries, subtitle=result.message
         )
         self._send_xml_response(xml, 'acquisition')
 
@@ -965,11 +967,11 @@ class OPDSController:
 
         links.extend(read.links)
         feed_id = f'urn:folder:{hashlib.md5(folder_path.encode()).hexdigest()}'
-        title = os.path.basename(folder_path) or 'Library'
+        title = os.path.basename(folder_path) or translate('catalog_library')
 
         total_pages = self._get_total_pages(total_count, size)
         if total_pages > 1:
-            title = f'{title} (Page {page} of {total_pages})'
+            title = translate('catalog_page_suffix').format(title=title, page=page, total=total_pages)
 
         xml = self.feed_generator.generate_feed(title, feed_id, links, formatted_entries)
 
@@ -992,7 +994,7 @@ class OPDSController:
             year_id = f'urn:year:{year}'
             encoded_year = quote(year)
             entries.append({
-                'title': f'{year} ({count} books)',
+                'title': translate('catalog_count_books').format(name=year, count=count),
                 'id': year_id,
                 'links': [
                     (
@@ -1004,7 +1006,7 @@ class OPDSController:
                 ],
             })
 
-        xml = self.feed_generator.generate_feed('By Year', 'urn:by-year', links, entries)
+        xml = self.feed_generator.generate_feed(translate('catalog_by_year'), 'urn:by-year', links, entries)
         self._send_xml_response(xml, 'navigation')
 
     def _handle_year_books(self):
@@ -1030,9 +1032,9 @@ class OPDSController:
         entries = self._create_book_entries(paginated_books)
 
         total_pages = self._get_total_pages(total_count, size)
-        title = f'Year {year}'
+        title = translate('catalog_year').format(year=year)
         if total_pages > 1:
-            title = f'{title} (Page {page} of {total_pages})'
+            title = translate('catalog_page_suffix').format(title=title, page=page, total=total_pages)
 
         xml = self.feed_generator.generate_feed(title, f'urn:year:{year}', links, entries)
         self._send_xml_response(xml, 'acquisition')
@@ -1051,7 +1053,7 @@ class OPDSController:
         entries = []
         for key, name, count in self.book_scanner.get_genres_with_counts():
             entries.append({
-                'title': f'{name} ({count} books)',
+                'title': translate('catalog_count_books').format(name=name, count=count),
                 'id': f'urn:genre:{quote(key)}',
                 'links': [
                     (
@@ -1063,7 +1065,7 @@ class OPDSController:
                 ],
             })
 
-        xml = self.feed_generator.generate_feed('By Genre', 'urn:by-genre', links, entries)
+        xml = self.feed_generator.generate_feed(translate('catalog_by_genre'), 'urn:by-genre', links, entries)
         self._send_xml_response(xml, 'navigation')
 
     def _handle_genre_books(self):
@@ -1092,9 +1094,9 @@ class OPDSController:
         entries = self._create_book_entries(paginated_books)
 
         total_pages = self._get_total_pages(total_count, size)
-        title = f'Genre {name}'
+        title = translate('catalog_genre').format(name=name)
         if total_pages > 1:
-            title = f'{title} (Page {page} of {total_pages})'
+            title = translate('catalog_page_suffix').format(title=title, page=page, total=total_pages)
 
         xml = self.feed_generator.generate_feed(title, f'urn:genre:{quote(genre_key(name))}', links, entries)
         self._send_xml_response(xml, 'acquisition')
@@ -1115,7 +1117,7 @@ class OPDSController:
         for letter in letters:
             letter_id = f'urn:author-letter:{letter}'
             encoded_letter = quote(letter)
-            display_letter = letter if letter != '#' else '# (Autres)'
+            display_letter = letter if letter != '#' else translate('other')
             entries.append({
                 'title': display_letter,
                 'id': letter_id,
@@ -1128,7 +1130,7 @@ class OPDSController:
                 ],
             })
 
-        xml = self.feed_generator.generate_feed('By Author', 'urn:by-author', links, entries)
+        xml = self.feed_generator.generate_feed(translate('catalog_by_author'), 'urn:by-author', links, entries)
         self._send_xml_response(xml, 'navigation')
 
     def _handle_author_letter_catalog(self):
@@ -1166,7 +1168,7 @@ class OPDSController:
             author_id = f'urn:author:{hashlib.md5(author.encode()).hexdigest()}'
             encoded_author = quote(author)
             entries.append({
-                'title': f'{author} ({count} livres)',
+                'title': translate('author_count_books').format(author=author, count=count),
                 'id': author_id,
                 'links': [
                     (
@@ -1179,10 +1181,10 @@ class OPDSController:
             })
 
         total_pages = self._get_total_pages(total_count, size)
-        display_letter = letter if letter != '#' else '# (Autres)'
-        title = f'Auteurs - {display_letter}'
+        display_letter = letter if letter != '#' else translate('other')
+        title = translate('authors_letter').format(letter=display_letter)
         if total_pages > 1:
-            title = f'{title} (Page {page} of {total_pages})'
+            title = translate('catalog_page_suffix').format(title=title, page=page, total=total_pages)
 
         xml = self.feed_generator.generate_feed(title, f'urn:author-letter:{letter}', links, entries)
         self._send_xml_response(xml, 'navigation')
@@ -1212,7 +1214,7 @@ class OPDSController:
         total_pages = self._get_total_pages(total_count, size)
         title = author
         if total_pages > 1:
-            title = f'{title} (Page {page} of {total_pages})'
+            title = translate('catalog_page_suffix').format(title=title, page=page, total=total_pages)
 
         xml = self.feed_generator.generate_feed(title, f'urn:author:{hashlib.md5(author.encode()).hexdigest()}', links, entries)
         self._send_xml_response(xml, 'acquisition')
@@ -1281,10 +1283,10 @@ class OPDSController:
             author = (file_info.get('author') or '').strip()
             if author and author != 'Unknown':
                 entry_links.append(('related', f'/opds/by-author/{quote(author)}?page=1', ACQUISITION_FEED,
-                                    f'Auteur : {author}'))
+                                    translate('author_author').format(author=author)))
             for _, genre in fields.get('categories', []):
                 entry_links.append(('related', f'/opds/by-genre/{quote(genre)}?page=1', ACQUISITION_FEED,
-                                    f'Genre : {genre}'))
+                                    translate('catalog_genre_label').format(genre=genre)))
             entry.update(fields)
             entries.append(entry)
 
@@ -1319,7 +1321,8 @@ class OPDSController:
             index = meta.get('series_index')
             fields['series'] = (series, index)
             position = format_series_index(index)
-            title = f'Série : {series} (tome {position})' if position else f'Série : {series}'
+            title = (translate('series_name_volume_position').format(name=series, position=position)
+                     if position else translate('series_name').format(name=series))
             fields['extra_links'] = [('related', f'/opds/series?name={quote(series)}', ACQUISITION_FEED, title)]
         return fields
 
@@ -1456,11 +1459,11 @@ class OPDSController:
         
         # Generate title
         if query:
-            title = f'Search results for "{query}"'
+            title = translate('catalog_search_results').format(query=query)
             if total_pages > 1:
-                title = f'{title} (Page {page} of {total_pages})'
+                title = translate('catalog_page_suffix').format(title=title, page=page, total=total_pages)
         else:
-            title = f'All Books (Page {page} of {total_pages})'
+            title = translate('catalog_all_books_page').format(page=page, total=total_pages)
         
         # Generate feed
         feed_id = f'urn:search:{hashlib.md5(query.encode()).hexdigest()}'

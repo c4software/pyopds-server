@@ -40,7 +40,7 @@
         });
         if (!response.ok) {
             const data = await response.json().catch(function () { return null; });
-            throw new Error((data && data.message) || 'Erreur ' + response.status);
+            throw new Error((data && data.message) || '{{t:error}}' + response.status);
         }
         return response.blob();
     }
@@ -111,7 +111,7 @@
                     this.panel = false;
                     if (narration) narration.restart();
                 } catch (e) {
-                    PyReader.audiobook.notice('Réglages de lecture non enregistrés : ' + e.message);
+                    PyReader.audiobook.notice('{{t:reading_settings_not_saved}}' + e.message);
                 } finally {
                     this.saving = false;
                 }
@@ -154,7 +154,7 @@
             },
             // The player closes: « Voix et ton » stays at hand (a voice removed from the server, a wrong tone…)
             onError: function (message) {
-                hooks.notice('Lecture audio interrompue : ' + message, { label: 'Voix et ton', run: function () { audiobook.openPanel(); } });
+                hooks.notice('{{t:audio_playback_interrupted}}' + message, { label: '{{t:voice_and_tone}}', run: function () { audiobook.openPanel(); } });
             },
         });
         narration.setRate(audiobook.rate);
