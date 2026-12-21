@@ -29,6 +29,8 @@ An explicit library association takes priority. Older servers did not record
 whether a path was chosen by hand: a pre-upgrade link matching a binary
 ID or its canonical alias is treated as automatic. Reapply the association
 to pin that document if needed.
+The web reader uses the catalog document for highlights and reading sessions
+even when another binary ID has the newest position.
 
 Book metadata is provided locally, without any third-party service, from the library EPUB (OPF) matching the synced document:
 

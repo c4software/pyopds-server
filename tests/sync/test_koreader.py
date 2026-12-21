@@ -39,27 +39,27 @@ class TestBinaryResume(unittest.TestCase):
                                               percentage=percentage, progress=str(percentage)))
 
         push(legacy, 'web-0123456789abcdef', 0.15, 100)
-        self.assertEqual(sync.reader_document('u', path, 'a.epub'), legacy)
+        self.assertEqual(sync.reader_documents('u', path, 'a.epub')[0], legacy)
         push(current, 'kindle', 0.65, 200)
-        self.assertEqual(sync.reader_document('u', path, 'a.epub'), current)
+        self.assertEqual(sync.reader_documents('u', path, 'a.epub')[0], current)
         with mock.patch.object(storage, 'now_seconds', return_value=2000000000):
             sync.remember_document('u', current, {'filename': 'a.epub', 'library_path': 'a.epub'})
         catalog = sync.epub_document('u', path, 'a.epub', known_only=True)
         self.assertEqual(sync.reading_state('u', catalog)['finished_date'], '2024-01-01')
         self.assertEqual(sync.latest_progress('u', legacy)['percentage'], 0.15)
         push(legacy, 'web-0123456789abcdef', 0.7, 300)
-        self.assertEqual(sync.reader_document('u', path, 'a.epub'), legacy)
+        self.assertEqual(sync.reader_documents('u', path, 'a.epub')[0], legacy)
         sync.set_info('u', current, {'library_path': 'a.epub'})
-        self.assertEqual(sync.reader_document('u', path, 'a.epub'), current)
+        self.assertEqual(sync.reader_documents('u', path, 'a.epub')[0], current)
         sync.set_info('u', current, {'library_path': None})
-        self.assertEqual(sync.reader_document('u', path, 'a.epub'), legacy)
+        self.assertEqual(sync.reader_documents('u', path, 'a.epub')[0], legacy)
         with mock.patch.object(storage, 'now_seconds', return_value=400):
             sync.merge_documents('u', legacy, 'canonical', False)
         sync.remember_document('u', 'canonical', {'library_path': 'a.epub', 'filename': 'a.epub'})
         push(current, 'kindle', 0.8, 500)
-        self.assertEqual(sync.reader_document('u', path, 'a.epub'), current)
+        self.assertEqual(sync.reader_documents('u', path, 'a.epub')[0], current)
         sync.set_info('u', 'other', {'library_path': 'a.epub'})
-        self.assertEqual(sync.reader_document('u', path, 'a.epub'), 'other')
+        self.assertEqual(sync.reader_documents('u', path, 'a.epub')[0], 'other')
 
 
 class TestKoReaderSync(unittest.TestCase):

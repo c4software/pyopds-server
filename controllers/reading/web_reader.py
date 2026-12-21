@@ -166,11 +166,11 @@ class WebReaderController(WebUIController):
             return
         meta = self._meta(epub)
         user = self.request.opds_user
-        document = None
+        document = clipping_document = None
         if user:
             from controllers.sync.koreader import get_sync_storage
 
-            document = get_sync_storage().reader_document(user, epub, relative)
+            document, clipping_document = get_sync_storage().reader_documents(user, epub, relative)
         self._send_json({
             'path': relative,
             'title': meta.get('title') or os.path.splitext(os.path.basename(epub))[0],
@@ -179,6 +179,7 @@ class WebReaderController(WebUIController):
             'version': version,
             'entries': entries,
             'document': document,
+            'clipping_document': clipping_document,
         })
 
     def book_file(self) -> None:
@@ -251,7 +252,7 @@ class WebReaderController(WebUIController):
         user = self.request.opds_user
         storage = get_sync_storage()
         meta = self._meta(epub)
-        document = storage.remember_document(user, storage.reader_document(user, epub, relative), {
+        document = storage.remember_document(user, storage.epub_document(user, epub, relative), {
             'title': meta.get('title'), 'author': meta.get('author'),
             'filename': os.path.basename(epub), 'library_path': relative,
         })

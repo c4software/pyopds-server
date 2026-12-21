@@ -125,7 +125,7 @@
                     tracker = PyReader.stats.track(this.path, this.signedIn);
                     awake = PyReader.wake.keep();
                     if (this.signedIn && info.document) {
-                        highlights = PyReader.highlights.create(reader, info.document, () => this.refreshClips());
+                        highlights = PyReader.highlights.create(reader, info.clipping_document || info.document, () => this.refreshClips());
                         highlights.load().catch(() => this.showNotice('Surlignages indisponibles pour le moment.'));
                     }
                     // Audiobook: offered only when the server has a speech server (audiobook.js)

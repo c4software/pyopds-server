@@ -46,9 +46,10 @@ def koreader_partial_md5(path: str) -> str | None:
     return binary_document_ids(path)[0]
 
 
-def document_hashes(path: str) -> list[str]:
+def document_hashes(path: str, binary_ids: tuple[str | None, str | None] | None = None) -> list[str]:
     """Document IDs in lookup order: KOReader binary, legacy binary, file name."""
-    return [h for h in (*binary_document_ids(path), filename_md5(path)) if h]
+    binary_ids = binary_ids or binary_document_ids(path)
+    return [h for h in (*binary_ids, filename_md5(path)) if h]
 
 
 def filename_md5(path: str) -> str:
@@ -301,6 +302,7 @@ class LibraryIndex:
 __all__ = [
     'LibraryIndex',
     'PlainTextParser',
+    'binary_document_ids',
     'content_documents',
     'description_text',
     'document_hashes',
