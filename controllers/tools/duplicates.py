@@ -58,12 +58,13 @@ class BookFile:
     document: str | None = None
     # Known to the sync database (read on a reader): its progress refers to this file
     synced: bool = False
+    legacy_document: str | None = None
 
     @classmethod
     def from_library(cls, book: Book) -> 'BookFile':
         """The duplicate detection's view of a book of the library database."""
         return cls(book.path, book.relative, book.size, book.mtime, book.meta.get('title'), book.meta.get('author'),
-                   book.meta.get('series_index'), book.document)
+                   book.meta.get('series_index'), book.document, legacy_document=book.meta.get('legacy_document'))
 
     @property
     def has_cover(self) -> bool:
@@ -142,7 +143,7 @@ def mark_synced(books: list[BookFile], db_path: str = KOREADER_SYNC_DB_PATH) -> 
     for book in books:
         name = os.path.basename(book.path)
         book.synced = (book.relative in library_paths or name in filenames or filename_md5(book.path) in documents
-                       or book.document in documents)
+                       or book.document in documents or book.legacy_document in documents)
 
 
 def choose_keeper(books: list[BookFile]) -> BookFile:

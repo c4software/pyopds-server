@@ -8,7 +8,7 @@ from support import create_chapter_epub, use_library_dir  # (first: test databas
 
 
 from controllers.tools import duplicates  # noqa: E402
-from controllers.library.index import koreader_partial_md5  # noqa: E402
+from controllers.library.index import binary_document_ids  # noqa: E402
 from controllers.sync.storage import SyncStorage  # noqa: E402
 
 
@@ -68,13 +68,19 @@ class TestDuplicates(unittest.TestCase):
         self.assertTrue(os.path.exists(self.path('Ca T1.epub')) and os.path.exists(self.path('Ca T2.epub')))
 
     def test_synced_file_is_kept(self):
+        self.check_synced_file(0)
+
+    def test_legacy_synced_file_is_kept(self):
+        self.check_synced_file(1)
+
+    def check_synced_file(self, index):
         create_epub(self.path('Bon/Livre - Auteur.epub'), 'Livre', 'Auteur', extra='a')
         create_epub(self.path('Lu/xx.epub'), 'Livre', 'Auteur', extra='b')
         db_path = os.path.join(self.tmp.name, 'sync.db')
         storage = SyncStorage(db_path)
         with storage._get_connection() as conn:
             conn.execute("INSERT INTO progress (user, document, device_id, percentage, progress, updated_at) "
-                         "VALUES ('u', ?, 'd', 0.5, '', 0)", (koreader_partial_md5(self.path('Lu/xx.epub')),))
+                         "VALUES ('u', ?, 'd', 0.5, '', 0)", (binary_document_ids(self.path('Lu/xx.epub'))[index],))
         books = duplicates.load_books()
         duplicates.mark_synced(books, db_path)
         groups = duplicates.find_duplicates(books)
