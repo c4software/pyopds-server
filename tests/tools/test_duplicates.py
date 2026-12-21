@@ -68,19 +68,22 @@ class TestDuplicates(unittest.TestCase):
         self.assertTrue(os.path.exists(self.path('Ca T1.epub')) and os.path.exists(self.path('Ca T2.epub')))
 
     def test_synced_file_is_kept(self):
-        self.check_synced_file(0)
+        """Keep a duplicate referenced by its KOReader ID."""
+        self._check_synced_file(legacy=False)
 
     def test_legacy_synced_file_is_kept(self):
-        self.check_synced_file(1)
+        """Keep a duplicate referenced only by an older server ID."""
+        self._check_synced_file(legacy=True)
 
-    def check_synced_file(self, index):
+    def _check_synced_file(self, *, legacy: bool):
         create_epub(self.path('Bon/Livre - Auteur.epub'), 'Livre', 'Auteur', extra='a')
         create_epub(self.path('Lu/xx.epub'), 'Livre', 'Auteur', extra='b')
         db_path = os.path.join(self.tmp.name, 'sync.db')
+        current_id, legacy_id = binary_document_ids(self.path('Lu/xx.epub'))
         storage = SyncStorage(db_path)
         with storage._get_connection() as conn:
             conn.execute("INSERT INTO progress (user, document, device_id, percentage, progress, updated_at) "
-                         "VALUES ('u', ?, 'd', 0.5, '', 0)", (binary_document_ids(self.path('Lu/xx.epub'))[index],))
+                         "VALUES ('u', ?, 'd', 0.5, '', 0)", (legacy_id if legacy else current_id,))
         books = duplicates.load_books()
         duplicates.mark_synced(books, db_path)
         groups = duplicates.find_duplicates(books)

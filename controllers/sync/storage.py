@@ -36,6 +36,7 @@ DOCUMENT_COLUMNS = {
     'page_count': 'INTEGER',
     # Library EPUB (relative to LIBRARY_DIR) chosen by hand for a document the hashes do not match
     'library_path': 'TEXT',
+    'library_path_manual': 'INTEGER NOT NULL DEFAULT 0',
     # Sent by CrossPoint readers with their progress (metadata of the EPUB on the device)
     'series': 'TEXT',
     'series_index': 'REAL',
@@ -696,12 +697,29 @@ class SyncStorage:
         """Canonical document of a library EPUB already known to the user: associated by hand
         (library_path), synced under one of its hashes, or under its device file name; None otherwise."""
         with self._get_connection() as conn:
-            row = conn.execute(
-                'SELECT document FROM documents WHERE user = ? AND library_path = ? ORDER BY updated_at DESC LIMIT 1',
+            # Browser sessions also store the path. Only an exact binary ID and file
+            # name pair can be an automatic link; prefer any other association.
+            binary = documents[:-1]
+            linked = None
+            for row in conn.execute(
+                'SELECT document, filename, library_path_manual FROM documents WHERE user = ? AND library_path = ? '
+                'ORDER BY library_path_manual DESC, updated_at DESC',
                 (user, relative_path),
-            ).fetchone()
-            if row:
-                return self._resolve(conn, user, row['document'])
+            ):
+                if row['library_path_manual'] or row['document'] not in binary or row['filename'] != filename:
+                    return self._resolve(conn, user, row['document'])
+                linked = linked or row['document']
+            if len(binary) == 2:
+                # The old browser and KOReader can have independent positions. Do not merge them.
+                ids = [self._resolve(conn, user, doc) for doc in binary]
+                latest = conn.execute(
+                    'SELECT document FROM progress WHERE user = ? AND document IN (?, ?) '
+                    'ORDER BY updated_at DESC, change_seq DESC LIMIT 1', (user, *ids),
+                ).fetchone()
+                if latest:
+                    return latest['document']
+            if linked:
+                return self._resolve(conn, user, linked)
             for document in documents:
                 canonical = self._resolve(conn, user, document)
                 known = conn.execute('SELECT 1 FROM documents WHERE user = ? AND document = ?', (user, canonical)).fetchone()
@@ -843,7 +861,8 @@ class SyncStorage:
             if 'page_count' in info:
                 conn.execute('UPDATE documents SET page_count = ? WHERE user = ? AND document = ?', (info['page_count'], user, canonical))
             if 'library_path' in info:
-                conn.execute('UPDATE documents SET library_path = ? WHERE user = ? AND document = ?', (info['library_path'], user, canonical))
+                conn.execute('UPDATE documents SET library_path = ?, library_path_manual = ? WHERE user = ? AND document = ?',
+                             (info['library_path'], info['library_path'] is not None, user, canonical))
             if 'title' in info or 'author' in info:
                 conn.execute(
                     'UPDATE documents SET title = COALESCE(?, title), author = CASE WHEN ? THEN ? ELSE author END, '
