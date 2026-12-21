@@ -26,8 +26,8 @@ Errors, status codes and timestamps follow the reference KOSync server.
 The reader recognizes both KOReader's binary ID and the older PyOPDS ID.
 If both have progress, the newest position wins without merging their histories.
 An explicit library association takes priority. Older servers did not record
-whether a path was chosen by hand: a pre-upgrade link matching both a binary
-ID and the EPUB filename is treated as automatic. Reapply the association
+whether a path was chosen by hand: a pre-upgrade link matching a binary
+ID or its canonical alias is treated as automatic. Reapply the association
 to pin that document if needed.
 
 Book metadata is provided locally, without any third-party service, from the library EPUB (OPF) matching the synced document:

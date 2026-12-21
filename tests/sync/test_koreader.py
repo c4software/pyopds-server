@@ -8,7 +8,8 @@ import tempfile
 import threading
 import time
 import unittest
-from support import ThreadedTCPServer  # noqa: F401  (first: test database, project on sys.path)
+from unittest import mock
+from support import create_epub, ThreadedTCPServer  # noqa: F401  (first: test database, project on sys.path)
 
 TEMP_DB = tempfile.NamedTemporaryFile(delete=False)
 TEMP_DB.close()
@@ -16,6 +17,50 @@ os.environ['KOREADER_SYNC_DB_PATH'] = TEMP_DB.name
 
 
 # Pas d'import de server ici pour éviter des problèmes d'identité de classes
+
+class TestBinaryResume(unittest.TestCase):
+    """Resume across PyOPDS versions without modifying existing documents."""
+
+    def test_browser_resume_after_binary_id_upgrade(self):
+        """A newer Kindle push supersedes old browser progress, not a manual link."""
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        storage = importlib.import_module('controllers.sync.storage')
+        sync = storage.SyncStorage(os.path.join(tmp.name, 'sync.db'))
+        path = os.path.join(tmp.name, 'a.epub')
+        create_epub(path, 'Example', 'Test')
+        current, legacy = importlib.import_module('controllers.library.index').binary_document_ids(path)
+        sync.mark_library_book('u', legacy, True, {'library_path': 'a.epub', 'filename': 'renamed.epub'},
+                               {'finished_date': 1704067200})
+
+        def push(document, device, percentage, at):
+            with mock.patch.object(storage, 'now_seconds', return_value=at):
+                sync.store_progress('u', dict(document=document, device=device, device_id=device,
+                                              percentage=percentage, progress=str(percentage)))
+
+        push(legacy, 'web-0123456789abcdef', 0.15, 100)
+        self.assertEqual(sync.reader_document('u', path, 'a.epub'), legacy)
+        push(current, 'kindle', 0.65, 200)
+        self.assertEqual(sync.reader_document('u', path, 'a.epub'), current)
+        with mock.patch.object(storage, 'now_seconds', return_value=2000000000):
+            sync.remember_document('u', current, {'filename': 'a.epub', 'library_path': 'a.epub'})
+        catalog = sync.epub_document('u', path, 'a.epub', known_only=True)
+        self.assertEqual(sync.reading_state('u', catalog)['finished_date'], '2024-01-01')
+        self.assertEqual(sync.latest_progress('u', legacy)['percentage'], 0.15)
+        push(legacy, 'web-0123456789abcdef', 0.7, 300)
+        self.assertEqual(sync.reader_document('u', path, 'a.epub'), legacy)
+        sync.set_info('u', current, {'library_path': 'a.epub'})
+        self.assertEqual(sync.reader_document('u', path, 'a.epub'), current)
+        sync.set_info('u', current, {'library_path': None})
+        self.assertEqual(sync.reader_document('u', path, 'a.epub'), legacy)
+        with mock.patch.object(storage, 'now_seconds', return_value=400):
+            sync.merge_documents('u', legacy, 'canonical', False)
+        sync.remember_document('u', 'canonical', {'library_path': 'a.epub', 'filename': 'a.epub'})
+        push(current, 'kindle', 0.8, 500)
+        self.assertEqual(sync.reader_document('u', path, 'a.epub'), current)
+        sync.set_info('u', 'other', {'library_path': 'a.epub'})
+        self.assertEqual(sync.reader_document('u', path, 'a.epub'), 'other')
+
 
 class TestKoReaderSync(unittest.TestCase):
     @classmethod

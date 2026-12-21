@@ -697,29 +697,13 @@ class SyncStorage:
         """Canonical document of a library EPUB already known to the user: associated by hand
         (library_path), synced under one of its hashes, or under its device file name; None otherwise."""
         with self._get_connection() as conn:
-            # Browser sessions also store the path. Only an exact binary ID and file
-            # name pair can be an automatic link; prefer any other association.
-            binary = documents[:-1]
-            linked = None
-            for row in conn.execute(
-                'SELECT document, filename, library_path_manual FROM documents WHERE user = ? AND library_path = ? '
-                'ORDER BY library_path_manual DESC, updated_at DESC',
+            row = conn.execute(
+                'SELECT document FROM documents WHERE user = ? AND library_path = ? '
+                'ORDER BY library_path_manual DESC, finished_date IS NOT NULL DESC, updated_at DESC LIMIT 1',
                 (user, relative_path),
-            ):
-                if row['library_path_manual'] or row['document'] not in binary or row['filename'] != filename:
-                    return self._resolve(conn, user, row['document'])
-                linked = linked or row['document']
-            if len(binary) == 2:
-                # The old browser and KOReader can have independent positions. Do not merge them.
-                ids = [self._resolve(conn, user, doc) for doc in binary]
-                latest = conn.execute(
-                    'SELECT document FROM progress WHERE user = ? AND document IN (?, ?) '
-                    'ORDER BY updated_at DESC, change_seq DESC LIMIT 1', (user, *ids),
-                ).fetchone()
-                if latest:
-                    return latest['document']
-            if linked:
-                return self._resolve(conn, user, linked)
+            ).fetchone()
+            if row:
+                return self._resolve(conn, user, row['document'])
             for document in documents:
                 canonical = self._resolve(conn, user, document)
                 known = conn.execute('SELECT 1 FROM documents WHERE user = ? AND document = ?', (user, canonical)).fetchone()
@@ -730,6 +714,31 @@ class SyncStorage:
                 (user, filename),
             ).fetchone()
             return self._resolve(conn, user, row['document']) if row else None
+
+    def reader_document(self, user: str, epub: str, relative_path: str) -> str:
+        """Resume the newest binary position without changing the catalog's status document."""
+        from controllers.library.index import binary_document_ids, filename_md5
+
+        current, legacy = binary_document_ids(epub)
+        if current and legacy:
+            with self._get_connection() as conn:
+                ids = (self._resolve(conn, user, current), self._resolve(conn, user, legacy))
+                # Old browser sessions also stored a path, sometimes under a merged ID.
+                for row in conn.execute(
+                    'SELECT document, library_path_manual FROM documents WHERE user = ? AND library_path = ? '
+                    'ORDER BY library_path_manual DESC, updated_at DESC', (user, relative_path),
+                ):
+                    linked = self._resolve(conn, user, row['document'])
+                    if row['library_path_manual'] or linked not in ids:
+                        return linked
+                latest = conn.execute(
+                    'SELECT document FROM progress WHERE user = ? AND document IN (?, ?) '
+                    'ORDER BY updated_at DESC, change_seq DESC LIMIT 1', (user, *ids),
+                ).fetchone()
+                if latest:
+                    return latest['document']
+        hashes = [h for h in (current, legacy, filename_md5(epub)) if h]
+        return self.find_library_document(user, relative_path, hashes, os.path.basename(epub)) or hashes[0]
 
     def epub_document(self, user: str, epub: str, relative_path: str, known_only: bool = False) -> str | None:
         """Canonical document of a library EPUB for the user (find_library_document with the EPUB's

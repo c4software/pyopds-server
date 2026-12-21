@@ -61,34 +61,6 @@ class TestLibrarySync(unittest.TestCase):
         index = importlib.import_module('controllers.library.index')
         self.assertEqual(index.document_hashes(path)[:2], [current, legacy])
 
-    def test_browser_resume_after_binary_id_upgrade(self):
-        """A newer Kindle push supersedes old browser progress, not a manual link."""
-        storage = importlib.import_module('controllers.sync.storage')
-        sync = storage.SyncStorage(os.path.join(self.db_dir.name, 'sync.db'))
-        path = self.path('a.epub')
-        current, legacy = self.library.binary_document_ids(path)
-        sync.remember_document('u', legacy, {'library_path': 'a.epub', 'filename': 'a.epub'})
-
-        def push(document, device, percentage, at):
-            with mock.patch.object(storage, 'now_seconds', return_value=at):
-                sync.store_progress('u', dict(document=document, device=device, device_id=device,
-                                              percentage=percentage, progress=str(percentage)))
-
-        push(legacy, 'web-0123456789abcdef', 0.15, 100)
-        self.assertEqual(sync.epub_document('u', path, 'a.epub'), legacy)
-        push(current, 'kindle', 0.65, 200)
-        self.assertEqual(sync.epub_document('u', path, 'a.epub'), current)
-        self.assertEqual(sync.latest_progress('u', legacy)['percentage'], 0.15)
-        push(legacy, 'web-0123456789abcdef', 0.7, 300)
-        self.assertEqual(sync.epub_document('u', path, 'a.epub'), legacy)
-        sync.remember_document('u', current, {'filename': 'a.epub'})
-        sync.set_info('u', current, {'library_path': 'a.epub'})
-        self.assertEqual(sync.epub_document('u', path, 'a.epub'), current)
-        sync.set_info('u', current, {'library_path': None})
-        self.assertEqual(sync.epub_document('u', path, 'a.epub'), legacy)
-        sync.set_info('u', 'other', {'library_path': 'a.epub'})
-        self.assertEqual(sync.epub_document('u', path, 'a.epub'), 'other')
-
     def test_sync_reads_only_new_modified_and_removed_books(self):
         library = self.open_library()
         snapshot = library.snapshot
