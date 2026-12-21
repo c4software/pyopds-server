@@ -21,26 +21,35 @@ BLOCK_TAGS = frozenset(('p', 'div', 'li', 'ul', 'ol', 'blockquote', 'h1', 'h2', 
                         'tr', 'table', 'section', 'article', 'pre', 'dd', 'dt'))
 
 
-def koreader_partial_md5(path: str) -> str | None:
-    """KOReader's binary document id: MD5 of 1 KiB samples at offsets 1024 << 2i, i = -1..10."""
-    md5 = hashlib.md5()
+def binary_document_ids(path: str) -> tuple[str | None, str | None]:
+    """KOReader's binary ID and the ID used by older PyOPDS versions."""
     try:
-        size = os.path.getsize(path)
         with open(path, 'rb') as f:
-            for i in range(-1, 11):
-                offset = CHUNK_SIZE >> 2 if i < 0 else CHUNK_SIZE << (2 * i)
-                if offset >= size:
+            # KOReader uses LuaJIT bit.lshift(1024, -2), which yields 0, not 256.
+            first = f.read(CHUNK_SIZE + 256)
+            current = hashlib.md5(first[:CHUNK_SIZE])
+            legacy = hashlib.md5(first[256:])
+            for i in range(11):
+                f.seek(CHUNK_SIZE << (2 * i))
+                sample = f.read(CHUNK_SIZE)
+                if not sample:
                     break
-                f.seek(offset)
-                md5.update(f.read(CHUNK_SIZE))
+                current.update(sample)
+                legacy.update(sample)
     except OSError:
-        return None
-    return md5.hexdigest()
+        return None, None
+    return current.hexdigest(), legacy.hexdigest()
 
 
-def document_hashes(path: str) -> list[str]:
-    """KOReader document ids of an EPUB: binary (partial MD5) first, then file name MD5."""
-    return [h for h in (koreader_partial_md5(path), filename_md5(path)) if h]
+def koreader_partial_md5(path: str) -> str | None:
+    """KOReader's binary document ID, sampled at offsets 0, 1024, 4096, ..."""
+    return binary_document_ids(path)[0]
+
+
+def document_hashes(path: str, binary_ids: tuple[str | None, str | None] | None = None) -> list[str]:
+    """Document IDs in lookup order: KOReader binary, legacy binary, file name."""
+    binary_ids = binary_ids or binary_document_ids(path)
+    return [h for h in (*binary_ids, filename_md5(path)) if h]
 
 
 def filename_md5(path: str) -> str:
@@ -293,6 +302,7 @@ class LibraryIndex:
 __all__ = [
     'LibraryIndex',
     'PlainTextParser',
+    'binary_document_ids',
     'content_documents',
     'description_text',
     'document_hashes',

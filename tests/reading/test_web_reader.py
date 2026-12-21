@@ -114,6 +114,29 @@ class TestWebReader(unittest.TestCase):
         self.assertEqual(self._request('GET', '/webui/reader/book?path=../sync.db')[0], 404)
         self.assertEqual(self._request('GET', '/webui/reader/book?path=absent.epub')[0], 404)
 
+    def test_resume_keeps_legacy_highlights_and_undated_read_status(self):
+        """Kindle progress changes the browser position, not the book used for notes or status."""
+        sync = self.koreader_sync.SyncControllerBase._sync_storage_instance
+        user = 'upgrade'
+        sync.create_user(user, hashlib.md5(self.password.encode()).hexdigest())
+        headers = basic_header(user, self.password)
+        current, legacy = self.library_index.binary_document_ids(self.epub)
+        relative = 'Romans/roman.epub'
+        sync.mark_library_book(user, legacy, True, {'filename': 'roman.epub', 'library_path': relative})
+        sync.store_progress(user, dict(document=current, device='Kindle', device_id='kindle',
+                                       percentage=0.65, progress='65'))
+        _, _, body = self._request('GET', '/webui/reader/book?path=' + relative, headers=headers)
+        info = json.loads(body)
+        self.assertEqual(info['document'], current)
+        self.assertEqual(info['clipping_document'], legacy)
+        session = dict(path=relative, seconds=10, pages=1, new_session=True, completed=False,
+                       tz=0, device_id='web-0123456789abcdef', device='Browser')
+        _, _, body = self._request('POST', '/webui/reader/session', session, headers)
+        self.assertEqual(json.loads(body)['document'], legacy)
+        _, _, body = self._request('GET', '/webui/book-status?path=' + relative, headers=headers)
+        self.assertTrue(json.loads(body)['read'])
+        self.assertIsNone(json.loads(body)['finished_date'])
+
     def test_reading_session_adds_to_the_web_reader_statistics(self):
         session = {'path': 'Romans/roman.epub', 'seconds': 120, 'pages': 4, 'new_session': True, 'completed': False, 'tz': -120,
                    'device_id': 'web-0123456789abcdef', 'device': 'Navigateur (Android)'}

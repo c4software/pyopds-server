@@ -25,12 +25,12 @@ from controllers.catalog import opds
 from controllers.core.background import refresh_in_background
 from controllers.library.genres import DEFAULT_GENRES_CONFIG_PATH, genre_key
 from controllers.library.index import (
-    description_text, estimate_print_pages, filename_md5, koreader_partial_md5, release_year, series_key,
+    binary_document_ids, description_text, estimate_print_pages, filename_md5, release_year, series_key,
 )
 from controllers.library.metadata_rules import DEFAULT_METADATA_CONFIG_PATH, author_key
 
 # Bumped when the stored metadata change shape: the database is then read again from the EPUBs
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS books (
     path TEXT PRIMARY KEY,
@@ -187,7 +187,7 @@ class Snapshot:
         keys: dict[str, str] = {}
         for path in self.paths:
             book = self.books[path]
-            for key in (book.document, filename_md5(path), os.path.basename(path)):
+            for key in (book.document, book.meta.get('legacy_document'), filename_md5(path), os.path.basename(path)):
                 if key:
                     keys.setdefault(key, path)
         return keys
@@ -320,7 +320,10 @@ class Library:
             for path in changed:
                 mtime, size = found[path]
                 relative = os.path.relpath(path, self.library_dir)
-                books[path] = Book(path, relative, mtime, size, koreader_partial_md5(path), read_metadata(path))
+                document, legacy = binary_document_ids(path)
+                meta = read_metadata(path)
+                meta['legacy_document'] = legacy
+                books[path] = Book(path, relative, mtime, size, document, meta)
             if changed or removed:
                 with self._connection() as conn:
                     conn.executemany('DELETE FROM books WHERE path = ?', [(known[path].relative,) for path in removed])

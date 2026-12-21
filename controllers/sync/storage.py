@@ -36,6 +36,7 @@ DOCUMENT_COLUMNS = {
     'page_count': 'INTEGER',
     # Library EPUB (relative to LIBRARY_DIR) chosen by hand for a document the hashes do not match
     'library_path': 'TEXT',
+    'library_path_manual': 'INTEGER NOT NULL DEFAULT 0',
     # Sent by CrossPoint readers with their progress (metadata of the EPUB on the device)
     'series': 'TEXT',
     'series_index': 'REAL',
@@ -697,7 +698,8 @@ class SyncStorage:
         (library_path), synced under one of its hashes, or under its device file name; None otherwise."""
         with self._get_connection() as conn:
             row = conn.execute(
-                'SELECT document FROM documents WHERE user = ? AND library_path = ? ORDER BY updated_at DESC LIMIT 1',
+                'SELECT document FROM documents WHERE user = ? AND library_path = ? '
+                'ORDER BY library_path_manual DESC, status_at DESC, updated_at DESC LIMIT 1',
                 (user, relative_path),
             ).fetchone()
             if row:
@@ -713,13 +715,39 @@ class SyncStorage:
             ).fetchone()
             return self._resolve(conn, user, row['document']) if row else None
 
-    def epub_document(self, user: str, epub: str, relative_path: str, known_only: bool = False) -> str | None:
+    def reader_documents(self, user: str, epub: str, relative_path: str) -> tuple[str, str]:
+        """Return the progress ID and stable catalog ID for highlights and reading history."""
+        from controllers.library.index import binary_document_ids
+
+        current, legacy = binary_document_ids(epub)
+        catalog = self.epub_document(user, epub, relative_path, binary_ids=(current, legacy))
+        if current and legacy:
+            with self._get_connection() as conn:
+                ids = (self._resolve(conn, user, current), self._resolve(conn, user, legacy))
+                # Old browser sessions also stored a path, sometimes under a merged ID.
+                for row in conn.execute(
+                    'SELECT document, library_path_manual FROM documents WHERE user = ? AND library_path = ? '
+                    'ORDER BY library_path_manual DESC, updated_at DESC', (user, relative_path),
+                ):
+                    linked = self._resolve(conn, user, row['document'])
+                    if row['library_path_manual'] or linked not in ids:
+                        return linked, catalog
+                latest = conn.execute(
+                    'SELECT document FROM progress WHERE user = ? AND document IN (?, ?) '
+                    'ORDER BY updated_at DESC, change_seq DESC LIMIT 1', (user, *ids),
+                ).fetchone()
+                if latest:
+                    return latest['document'], catalog
+        return catalog, catalog
+
+    def epub_document(self, user: str, epub: str, relative_path: str, known_only: bool = False,
+                      *, binary_ids: tuple[str | None, str | None] | None = None) -> str | None:
         """Canonical document of a library EPUB for the user (find_library_document with the EPUB's
         KOReader ids); unknown to the user: its KOReader binary id, or None with `known_only`."""
         # Imported here: library_index imports the OPDS controller
         from controllers.library.index import document_hashes
 
-        hashes = document_hashes(epub)
+        hashes = document_hashes(epub, binary_ids)
         document = self.find_library_document(user, relative_path, hashes, os.path.basename(epub))
         return document if document or known_only else hashes[0]
 
@@ -843,7 +871,8 @@ class SyncStorage:
             if 'page_count' in info:
                 conn.execute('UPDATE documents SET page_count = ? WHERE user = ? AND document = ?', (info['page_count'], user, canonical))
             if 'library_path' in info:
-                conn.execute('UPDATE documents SET library_path = ? WHERE user = ? AND document = ?', (info['library_path'], user, canonical))
+                conn.execute('UPDATE documents SET library_path = ?, library_path_manual = ? WHERE user = ? AND document = ?',
+                             (info['library_path'], info['library_path'] is not None, user, canonical))
             if 'title' in info or 'author' in info:
                 conn.execute(
                     'UPDATE documents SET title = COALESCE(?, title), author = CASE WHEN ? THEN ? ELSE author END, '
